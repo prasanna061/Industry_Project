@@ -1,0 +1,80 @@
+{
+    "model": "SVR Change-Based",
+    "dataset": "sambhal_onion_prices.csv",
+    "district": "Sambhal",
+    "commodity": "Onion",
+    "train_ratio": 0.8,
+    "test_ratio": 0.19999999999999996,
+    "split_method": "chronological",
+    "training_samples": 1362,
+    "testing_samples": 348,
+    "best_parameters": {
+        "svr__C": 10,
+        "svr__epsilon": 10,
+        "svr__gamma": 0.01
+    },
+    "shrinkage_factor": 1.0,
+    "metrics": {
+        "SVR change model": {
+            "MAE": 61.18,
+            "RMSE": 108.66,
+            "MAPE": 3.69
+        },
+        "Persistence": {
+            "MAE": 62.5,
+            "RMSE": 119.05,
+            "MAPE": 3.79
+        },
+        "Rolling average": {
+            "MAE": 71.55,
+            "RMSE": 136.33,
+            "MAPE": 4.44
+        },
+        "Drift": {
+            "MAE": 72.91,
+            "RMSE": 127.33,
+            "MAPE": 4.45
+        }
+    },
+    "svr_improvement_over_best_baseline_percent": 2.11,
+    "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_7",
+        "lag_14",
+        "lag_21",
+        "lag_30",
+        "mean_3",
+        "median_3",
+        "std_3",
+        "mean_7",
+        "median_7",
+        "std_7",
+        "mean_14",
+        "median_14",
+        "std_14",
+        "mean_30",
+        "median_30",
+        "std_30",
+        "change_1",
+        "return_1",
+        "change_3",
+        "return_3",
+        "change_7",
+        "return_7",
+        "change_14",
+        "return_14",
+        "trend_3",
+        "trend_7",
+        "price_vs_mean_7",
+        "price_vs_mean_14",
+        "volatility_7",
+        "days_since_last",
+        "day_of_week",
+        "month",
+        "day_of_year_sin",
+        "day_of_year_cos"
+    ],
+    "latest_observation_date": "2025-10-26"
+}

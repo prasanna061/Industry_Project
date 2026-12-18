@@ -1,0 +1,4 @@
+kernel,cv_mae,test_mae,test_rmse,test_mape,best_params
+rbf,89.95811038850435,60.80067503208223,107.15304165494663,3.7071175745109763,"{'regressor__svr__C': 10, 'regressor__svr__epsilon': 0.05, 'regressor__svr__gamma': 0.001}"
+poly,90.25586033341123,61.83579827185478,108.3109934409334,3.7692402669945646,"{'regressor__svr__C': 10, 'regressor__svr__coef0': 1, 'regressor__svr__degree': 2, 'regressor__svr__epsilon': 0.2, 'regressor__svr__gamma': 0.001}"
+linear,91.62648481122824,61.910751846896254,110.16632631557215,3.784151071044705,"{'regressor__svr__C': 1, 'regressor__svr__epsilon': 0.05}"

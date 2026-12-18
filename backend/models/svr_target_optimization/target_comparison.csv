@@ -1,0 +1,4 @@
+target,cv_mae_target_units,test_mae_price,test_rmse_price,test_mape_price,best_params
+percentage_change,0.05789815077973226,59.87517377318838,104.6640726554894,3.646867384775782,"{'regressor__svr__C': 1, 'regressor__svr__epsilon': 0.03, 'regressor__svr__gamma': 0.005}"
+log_change,0.057534285672286856,59.892989470248416,104.74551154946771,3.6470157775986056,"{'regressor__svr__C': 1, 'regressor__svr__epsilon': 0.03, 'regressor__svr__gamma': 0.005}"
+absolute_change,89.36533634802512,60.69626849149788,105.5561984492787,3.698399459577247,"{'regressor__svr__C': 1, 'regressor__svr__epsilon': 0.2, 'regressor__svr__gamma': 0.005}"

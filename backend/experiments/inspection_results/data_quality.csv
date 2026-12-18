@@ -1,0 +1,12 @@
+column,missing_values,missing_percentage
+State,0,0.0
+District,0,0.0
+Market,0,0.0
+Commodity,0,0.0
+Variety,0,0.0
+Grade,0,0.0
+Arrival_Date,0,0.0
+Min_Price,0,0.0
+Max_Price,0,0.0
+Modal_Price,0,0.0
+Commodity_Code,0,0.0

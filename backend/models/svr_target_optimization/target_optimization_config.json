@@ -1,0 +1,79 @@
+{
+    "commodity": "Onion",
+    "state": "Uttar Pradesh",
+    "district": "Sambhal",
+    "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_7",
+        "lag_14",
+        "mean_3",
+        "mean_7",
+        "mean_14",
+        "std_7",
+        "std_14",
+        "change_1",
+        "change_3",
+        "change_7",
+        "return_1",
+        "return_3",
+        "momentum_1",
+        "acceleration_1",
+        "direction_balance_7",
+        "trend_7",
+        "trend_14",
+        "day_of_week",
+        "month",
+        "day_of_year_sin",
+        "day_of_year_cos"
+    ],
+    "kernel": "rbf",
+    "test_size": 0.2,
+    "training_rows": 1367,
+    "test_rows": 342,
+    "best_target_by_training_cv": "log_change",
+    "persistence_metrics": {
+        "MAE": 61.8421052631579,
+        "RMSE": 118.87016849935196,
+        "MAPE": 3.775761789900161
+    },
+    "experiments": [
+        {
+            "target": "absolute_change",
+            "cv_mae_target_units": 89.36533634802512,
+            "test_mae_price": 60.69626849149788,
+            "test_rmse_price": 105.5561984492787,
+            "test_mape_price": 3.698399459577247,
+            "best_params": {
+                "regressor__svr__C": 1,
+                "regressor__svr__epsilon": 0.2,
+                "regressor__svr__gamma": 0.005
+            }
+        },
+        {
+            "target": "percentage_change",
+            "cv_mae_target_units": 0.05789815077973226,
+            "test_mae_price": 59.87517377318838,
+            "test_rmse_price": 104.6640726554894,
+            "test_mape_price": 3.646867384775782,
+            "best_params": {
+                "regressor__svr__C": 1,
+                "regressor__svr__epsilon": 0.03,
+                "regressor__svr__gamma": 0.005
+            }
+        },
+        {
+            "target": "log_change",
+            "cv_mae_target_units": 0.057534285672286856,
+            "test_mae_price": 59.892989470248416,
+            "test_rmse_price": 104.74551154946771,
+            "test_mape_price": 3.6470157775986056,
+            "best_params": {
+                "regressor__svr__C": 1,
+                "regressor__svr__epsilon": 0.03,
+                "regressor__svr__gamma": 0.005
+            }
+        }
+    ]
+}

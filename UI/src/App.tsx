@@ -90,18 +90,24 @@ export default function App() {
     setError("");
 
     try {
-      const [historyResult, forecastResult, healthResult, modelResult, integrityResult] =
-        await Promise.all([
-          getPrices(365),
-          getForecast(7),
-          getHealth(),
-          getModelInfo(),
-          getIntegrity(),
-        ]);
+      const [
+        historyResult,
+        forecastResult,
+        healthResult,
+        modelResult,
+        integrityResult,
+      ] = await Promise.all([
+        getPrices(365),
+        getForecast(7),
+        getHealth(),
+        getModelInfo(),
+        getIntegrity(),
+      ]);
 
       const sortedPrices = [...historyResult].sort((a, b) =>
         a.date.localeCompare(b.date)
       );
+
       const sortedForecasts = [...forecastResult.points].sort((a, b) =>
         a.date.localeCompare(b.date)
       );
@@ -111,6 +117,7 @@ export default function App() {
       setHealth(healthResult);
       setModelInfo(modelResult);
       setIntegrity(integrityResult);
+
       setLatestHistoricalDate(
         forecastResult.latestHistoricalDate ||
           sortedPrices.at(-1)?.date ||
@@ -156,14 +163,17 @@ export default function App() {
       : null;
 
   const forecastPrice = forecasts.at(-1)?.price;
+
   const forecastChange =
-    latestPrice && forecastPrice && latestPrice.price !== 0
+    latestPrice && forecastPrice !== undefined && latestPrice.price !== 0
       ? ((forecastPrice - latestPrice.price) / latestPrice.price) * 100
       : null;
 
   const filteredPrices = useMemo(() => {
     const query = search.trim().toLowerCase();
+
     if (!query) return prices;
+
     return prices.filter(
       (point) =>
         point.date.toLowerCase().includes(query) ||
@@ -185,12 +195,14 @@ export default function App() {
       const existing = merged.get(point.date) ?? {
         day: dateLabel(point.date),
       };
+
       merged.set(point.date, { ...existing, forecast: point.price });
     });
 
     // Join the forecast line to the last observed price.
     if (latestPrice && forecasts.length > 0) {
       const latest = merged.get(latestPrice.date);
+
       if (latest) {
         merged.set(latestPrice.date, {
           ...latest,
@@ -207,7 +219,7 @@ export default function App() {
 
   function exportCsv() {
     const rows = [
-      ["Date", "Historical modal price (₹/quintal)", "Forecast (₹/quintal)"],
+      ["Date", "Historical modal price (₹/quintal)", "SVR forecast (₹/quintal)"],
       ...chartData.map((point) => [
         point.day,
         point.actual?.toString() ?? "",
@@ -224,21 +236,24 @@ export default function App() {
     const url = URL.createObjectURL(
       new Blob([csv], { type: "text/csv;charset=utf-8;" })
     );
+
     const link = document.createElement("a");
     link.href = url;
-    link.download = "sambhal-onion-prices-and-forecast.csv";
+    link.download = "sambhal-onion-prices-and-svr-forecast.csv";
     link.click();
+
     URL.revokeObjectURL(url);
-    setToast("Price history and forecast exported");
+    setToast("Price history and SVR forecast exported");
   }
 
   const modelName =
     modelInfo?.model_name ??
     modelInfo?.model ??
     modelInfo?.algorithm ??
-    "XGBoost";
+    "SVR (RBF)";
 
   const apiOnline = health !== null;
+
   const integritySummary =
     integrity?.status ?? integrity?.message ?? integrity?.integrity_status;
 
@@ -246,11 +261,17 @@ export default function App() {
     <div className="app-shell">
       <aside className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}>
         <div className="brand">
-          <div className="brand-mark"><Sprout size={23} /></div>
+          <div className="brand-mark">
+            <Sprout size={23} />
+          </div>
+
           <div>
-            <strong>Mandi<span>Mitr</span></strong>
+            <strong>
+              Mandi<span>Mitr</span>
+            </strong>
             <small>PRICE INTELLIGENCE</small>
           </div>
+
           <button
             className="icon-button mobile-close"
             onClick={() => setMobileMenu(false)}
@@ -261,6 +282,7 @@ export default function App() {
         </div>
 
         <div className="workspace-label">WORKSPACE</div>
+
         <nav className="nav-list">
           {[
             { label: "Overview", icon: LayoutDashboard },
@@ -275,6 +297,7 @@ export default function App() {
               onClick={() => {
                 setActiveNav(label);
                 setMobileMenu(false);
+
                 document
                   .getElementById(
                     label === "AI Forecasts"
@@ -290,22 +313,32 @@ export default function App() {
             >
               <Icon size={18} />
               <span>{label}</span>
-              {label === "AI Forecasts" && <span className="nav-pill">AI</span>}
+              {label === "AI Forecasts" && (
+                <span className="nav-pill">AI</span>
+              )}
             </button>
           ))}
         </nav>
 
         <div className="sidebar-bottom">
           <div className="integrity-card">
-            <div className="integrity-icon"><Fingerprint size={18} /></div>
+            <div className="integrity-icon">
+              <Fingerprint size={18} />
+            </div>
+
             <div>
               <strong>Backend status</strong>
               <span>
                 <i className="status-dot" />
-                {loading ? "Connecting..." : apiOnline ? "API connected" : "Offline"}
+                {loading
+                  ? "Connecting..."
+                  : apiOnline
+                    ? "API connected"
+                    : "Offline"}
               </span>
             </div>
           </div>
+
           <div className="profile">
             <div className="avatar">FM</div>
             <div className="profile-text">
@@ -326,16 +359,27 @@ export default function App() {
           >
             <Menu size={20} />
           </button>
+
           <div className="breadcrumb">
-            <span>Workspace</span><span className="slash">/</span><strong>{activeNav}</strong>
+            <span>Workspace</span>
+            <span className="slash">/</span>
+            <strong>{activeNav}</strong>
           </div>
+
           <div className="top-actions">
             <div className="data-status">
               <span className="status-dot" />
-              {loading ? "Loading data" : apiOnline ? "API connected" : "API offline"}
+              {loading
+                ? "Loading data"
+                : apiOnline
+                  ? "API connected"
+                  : "API offline"}
               <span className="status-divider" />
-              {latestHistoricalDate ? `Data through ${latestHistoricalDate}` : "No data date"}
+              {latestHistoricalDate
+                ? `Data through ${latestHistoricalDate}`
+                : "No data date"}
             </div>
+
             <button
               className="icon-button help-button"
               onClick={() => setShowHelp(!showHelp)}
@@ -343,12 +387,13 @@ export default function App() {
             >
               <CircleHelp size={19} />
             </button>
+
             <button
               className="icon-button notification-button"
               onClick={() =>
                 setToast(
                   forecastStale
-                    ? "Warning: forecast data is outdated."
+                    ? "Warning: SVR forecast data is outdated."
                     : "No new notifications."
                 )
               }
@@ -364,9 +409,9 @@ export default function App() {
           <div className="help-popover">
             <strong>About this dashboard</strong>
             <p>
-              Prices and forecasts are loaded from the FastAPI backend. Forecasts
-              are estimates and may be outdated when the underlying historical
-              dataset has not been refreshed.
+              Historical prices and SVR (RBF) forecasts are loaded from the
+              FastAPI backend. Forecasts are estimates and may be outdated when
+              the underlying historical dataset has not been refreshed.
             </p>
             <button onClick={() => setShowHelp(false)}>Got it</button>
           </div>
@@ -375,12 +420,20 @@ export default function App() {
         <div className="page-content" id="overview-section">
           <section className="welcome-row">
             <div>
-              <div className="eyebrow"><Leaf size={14} /> AGRICULTURE MARKET INTELLIGENCE</div>
-              <h1>Market overview<span className="heading-period">.</span></h1>
+              <div className="eyebrow">
+                <Leaf size={14} /> AGRICULTURE MARKET INTELLIGENCE
+              </div>
+
+              <h1>
+                Market overview<span className="heading-period">.</span>
+              </h1>
+
               <p className="page-subtitle">
-                Historical onion prices and model forecasts for Sambhal, Uttar Pradesh.
+                Historical onion prices and SVR model forecasts for Sambhal,
+                Uttar Pradesh.
               </p>
             </div>
+
             <div className="welcome-actions">
               <label className="crop-select-wrap">
                 <span>Crop</span>
@@ -389,7 +442,12 @@ export default function App() {
                 </select>
                 <ChevronDown size={15} />
               </label>
-              <button className="primary-button" onClick={exportCsv} disabled={chartData.length === 0}>
+
+              <button
+                className="primary-button"
+                onClick={exportCsv}
+                disabled={chartData.length === 0}
+              >
                 <Download size={16} /> Export data
               </button>
             </div>
@@ -400,45 +458,78 @@ export default function App() {
               <div className="banner-kicker">
                 <span className="live-dot" /> MODEL MARKET SNAPSHOT
                 <span className="banner-date">
-                  {latestHistoricalDate ? ` • ${dateLabel(latestHistoricalDate)}` : ""}
+                  {latestHistoricalDate
+                    ? ` • ${dateLabel(latestHistoricalDate)}`
+                    : ""}
                 </span>
               </div>
-              <h2>Know your market.<br /><em>Plan your next move.</em></h2>
+
+              <h2>
+                Know your market.
+                <br />
+                <em>Plan your next move.</em>
+              </h2>
+
               <p>
-                Review historical mandi prices and seven-day model forecasts.
+                Review historical mandi prices and seven-day SVR forecasts.
                 Always check the data date before relying on a prediction.
               </p>
+
               <button
                 className="banner-button"
                 onClick={() =>
-                  document.getElementById("forecast-section")?.scrollIntoView({ behavior: "smooth" })
+                  document
+                    .getElementById("forecast-section")
+                    ?.scrollIntoView({ behavior: "smooth" })
                 }
               >
                 View forecast <ArrowRight size={16} />
               </button>
             </div>
+
             <div className="banner-art" aria-hidden="true">
               <div className="sun-disc" />
               <div className="hill hill-back" />
               <div className="hill hill-front" />
-              <div className="field-lines"><span /><span /><span /><span /></div>
-              <div className="plant plant-one"><i /><b /><em /></div>
-              <div className="plant plant-two"><i /><b /><em /></div>
+              <div className="field-lines">
+                <span />
+                <span />
+                <span />
+                <span />
+              </div>
+              <div className="plant plant-one">
+                <i />
+                <b />
+                <em />
+              </div>
+              <div className="plant plant-two">
+                <i />
+                <b />
+                <em />
+              </div>
+
               <div className="price-chip">
                 <TrendingUp size={16} />
-                <span>Model insights</span>
-                <strong>{String(modelName)}</strong>
+                <span>Forecast model</span>
+                <strong>SVR (RBF)</strong>
               </div>
             </div>
           </section>
 
           {error && (
             <div role="alert" className="forecast-note">
-              <span className="note-icon"><CircleHelp size={16} /></span>
+              <span className="note-icon">
+                <CircleHelp size={16} />
+              </span>
               <div>
-                <strong>{loading ? "Loading dashboard" : "Dashboard data issue"}</strong>
+                <strong>
+                  {loading ? "Loading dashboard" : "Dashboard data issue"}
+                </strong>
                 <span>{error}</span>
-                <button className="banner-button" onClick={() => void loadDashboard()}>
+                <button
+                  className="banner-button"
+                  onClick={() => void loadDashboard()}
+                >
                   Retry <ArrowRight size={14} />
                 </button>
               </div>
@@ -447,14 +538,17 @@ export default function App() {
 
           {forecastStale && (
             <div role="status" className="forecast-note">
-              <span className="note-icon"><CalendarDays size={16} /></span>
+              <span className="note-icon">
+                <CalendarDays size={16} />
+              </span>
               <div>
                 <strong>Forecast data is outdated</strong>
                 <span>
                   {latestHistoricalDate
                     ? `The latest historical price date is ${dateLabel(latestHistoricalDate)}.`
                     : "The underlying price history is old or its date could not be confirmed."}{" "}
-                  Treat the forecast as a historical model output, not today's market price.
+                  Treat the forecast as a historical model output, not today's
+                  market price.
                 </span>
               </div>
             </div>
@@ -465,21 +559,38 @@ export default function App() {
               <h2>Market at a glance</h2>
               <p>Latest available records from the backend dataset</p>
             </div>
-            <span className="source-tag"><Database size={13} /> Backend data</span>
+            <span className="source-tag">
+              <Database size={13} /> Backend data
+            </span>
           </section>
 
           <section className="stats-grid">
             <article className="stat-card">
               <div className="stat-top">
                 <span className="stat-label">Latest historical price</span>
-                <span className="stat-icon green"><Wheat size={18} /></span>
+                <span className="stat-icon green">
+                  <Wheat size={18} />
+                </span>
               </div>
+
               <div className="stat-value">
-                {latestPrice ? money(latestPrice.price) : "—"}<small>/qtl</small>
+                {latestPrice ? money(latestPrice.price) : "—"}
+                <small>/qtl</small>
               </div>
-              <div className={`stat-foot ${(priceChange ?? 0) >= 0 ? "positive" : "negative"}`}>
-                {(priceChange ?? 0) >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
-                {priceChange === null ? "—" : `${Math.abs(priceChange).toFixed(2)}%`}
+
+              <div
+                className={`stat-foot ${
+                  (priceChange ?? 0) >= 0 ? "positive" : "negative"
+                }`}
+              >
+                {(priceChange ?? 0) >= 0 ? (
+                  <ArrowUpRight size={15} />
+                ) : (
+                  <ArrowDownRight size={15} />
+                )}
+                {priceChange === null
+                  ? "—"
+                  : `${Math.abs(priceChange).toFixed(2)}%`}
                 <span>vs previous record</span>
               </div>
             </article>
@@ -487,14 +598,29 @@ export default function App() {
             <article className="stat-card">
               <div className="stat-top">
                 <span className="stat-label">Last forecast ({period})</span>
-                <span className="stat-icon blue"><Activity size={18} /></span>
+                <span className="stat-icon blue">
+                  <Activity size={18} />
+                </span>
               </div>
+
               <div className="stat-value">
-                {forecastPrice !== undefined ? money(forecastPrice) : "—"}<small>/qtl</small>
+                {forecastPrice !== undefined ? money(forecastPrice) : "—"}
+                <small>/qtl</small>
               </div>
-              <div className={`stat-foot ${(forecastChange ?? 0) >= 0 ? "positive" : "negative"}`}>
-                {(forecastChange ?? 0) >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
-                {forecastChange === null ? "—" : `${Math.abs(forecastChange).toFixed(2)}%`}
+
+              <div
+                className={`stat-foot ${
+                  (forecastChange ?? 0) >= 0 ? "positive" : "negative"
+                }`}
+              >
+                {(forecastChange ?? 0) >= 0 ? (
+                  <ArrowUpRight size={15} />
+                ) : (
+                  <ArrowDownRight size={15} />
+                )}
+                {forecastChange === null
+                  ? "—"
+                  : `${Math.abs(forecastChange).toFixed(2)}%`}
                 <span>vs latest history</span>
               </div>
             </article>
@@ -502,18 +628,33 @@ export default function App() {
             <article className="stat-card">
               <div className="stat-top">
                 <span className="stat-label">Market tracked</span>
-                <span className="stat-icon amber"><MapPin size={18} /></span>
+                <span className="stat-icon amber">
+                  <MapPin size={18} />
+                </span>
               </div>
-              <div className="stat-value">1<small> market</small></div>
-              <div className="stat-foot neutral"><Check size={15} /><span>Sambhal, Uttar Pradesh</span></div>
+
+              <div className="stat-value">
+                1<small> market</small>
+              </div>
+
+              <div className="stat-foot neutral">
+                <Check size={15} />
+                <span>Sambhal, Uttar Pradesh</span>
+              </div>
             </article>
 
             <article className="stat-card">
               <div className="stat-top">
                 <span className="stat-label">Model status</span>
-                <span className="stat-icon violet"><Fingerprint size={18} /></span>
+                <span className="stat-icon violet">
+                  <Fingerprint size={18} />
+                </span>
               </div>
-              <div className="stat-value">{loading ? "…" : apiOnline ? "Online" : "Offline"}</div>
+
+              <div className="stat-value">
+                {loading ? "…" : apiOnline ? "Online" : "Offline"}
+              </div>
+
               <div className="stat-foot neutral">
                 <ShieldCheck size={15} />
                 <span>{String(modelName)}</span>
@@ -525,68 +666,166 @@ export default function App() {
             <article className="panel chart-panel">
               <div className="panel-heading">
                 <div>
-                  <h3>Historical price & forecast</h3>
+                  <h3>Historical price & SVR forecast</h3>
                   <p>Daily prices returned by the backend</p>
                 </div>
+
                 <label className="period-select">
                   <CalendarDays size={15} />
-                  <select value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Forecast period">
+                  <select
+                    value={period}
+                    onChange={(event) => setPeriod(event.target.value)}
+                    aria-label="Forecast period"
+                  >
                     <option>7 days</option>
                   </select>
                   <ChevronDown size={14} />
                 </label>
               </div>
+
               <div className="chart-legend">
-                <span><i className="legend-dot actual-dot" /> Historical price</span>
-                <span><i className="legend-line" /> Model forecast</span>
-                <span className="uncertainty-label">{forecastStale ? "Outdated" : "API data"}</span>
+                <span>
+                  <i className="legend-dot actual-dot" /> Historical price
+                </span>
+                <span>
+                  <i className="legend-line" /> SVR forecast
+                </span>
+                <span className="uncertainty-label">
+                  {forecastStale ? "Outdated" : "API data"}
+                </span>
               </div>
+
               <div className="chart-wrap">
                 {chartData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={chartData} margin={{ top: 8, right: 10, left: -16, bottom: 0 }}>
+                    <AreaChart
+                      data={chartData}
+                      margin={{ top: 8, right: 10, left: -16, bottom: 0 }}
+                    >
                       <defs>
-                        <linearGradient id="actualFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#2e8155" stopOpacity={0.18} />
-                          <stop offset="100%" stopColor="#2e8155" stopOpacity={0.01} />
+                        <linearGradient
+                          id="actualFill"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stopColor="#2e8155"
+                            stopOpacity={0.18}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor="#2e8155"
+                            stopOpacity={0.01}
+                          />
                         </linearGradient>
-                        <linearGradient id="forecastFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#5b8def" stopOpacity={0.15} />
-                          <stop offset="100%" stopColor="#5b8def" stopOpacity={0.01} />
+
+                        <linearGradient
+                          id="forecastFill"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stopColor="#5b8def"
+                            stopOpacity={0.15}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor="#5b8def"
+                            stopOpacity={0.01}
+                          />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid stroke="#e9eee9" strokeDasharray="3 5" vertical={false} />
-                      <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#87928a" }} axisLine={false} tickLine={false} dy={9} minTickGap={24} />
+
+                      <CartesianGrid
+                        stroke="#e9eee9"
+                        strokeDasharray="3 5"
+                        vertical={false}
+                      />
+
+                      <XAxis
+                        dataKey="day"
+                        tick={{ fontSize: 11, fill: "#87928a" }}
+                        axisLine={false}
+                        tickLine={false}
+                        dy={9}
+                        minTickGap={24}
+                      />
+
                       <YAxis
                         domain={["auto", "auto"]}
                         tick={{ fontSize: 11, fill: "#87928a" }}
                         axisLine={false}
                         tickLine={false}
-                        tickFormatter={(value) => `₹${(value / 1000).toFixed(1)}k`}
+                        tickFormatter={(value) =>
+                          `₹${(value / 1000).toFixed(1)}k`
+                        }
                       />
+
                       <Tooltip
                         formatter={(value) =>
                           value === undefined || value === null
                             ? ["—", "Price"]
                             : [`${money(Number(value))}/qtl`, "Price"]
                         }
-                        contentStyle={{ borderRadius: 12, border: "1px solid #e2e9e2", fontSize: 12 }}
+                        contentStyle={{
+                          borderRadius: 12,
+                          border: "1px solid #e2e9e2",
+                          fontSize: 12,
+                        }}
                       />
-                      <Area type="monotone" dataKey="actual" name="Historical" stroke="#2e8155" strokeWidth={2.5} fill="url(#actualFill)" connectNulls={false} dot={false} />
-                      <Area type="monotone" dataKey="forecast" name="Forecast" stroke="#4e80dd" strokeWidth={2.5} strokeDasharray="5 4" fill="url(#forecastFill)" connectNulls={false} dot={{ r: 3, fill: "#4e80dd", strokeWidth: 0 }} />
+
+                      <Area
+                        type="monotone"
+                        dataKey="actual"
+                        name="Historical"
+                        stroke="#2e8155"
+                        strokeWidth={2.5}
+                        fill="url(#actualFill)"
+                        connectNulls={false}
+                        dot={false}
+                      />
+
+                      <Area
+                        type="monotone"
+                        dataKey="forecast"
+                        name="SVR forecast"
+                        stroke="#4e80dd"
+                        strokeWidth={2.5}
+                        strokeDasharray="5 4"
+                        fill="url(#forecastFill)"
+                        connectNulls={false}
+                        dot={{ r: 3, fill: "#4e80dd", strokeWidth: 0 }}
+                      />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="empty-state">{loading ? "Loading chart data…" : "No chart data available."}</div>
+                  <div className="empty-state">
+                    {loading
+                      ? "Loading chart data…"
+                      : "No chart data available."}
+                  </div>
                 )}
               </div>
+
               <div className="forecast-note">
-                <span className="note-icon"><Activity size={16} /></span>
+                <span className="note-icon">
+                  <Activity size={16} />
+                </span>
                 <div>
                   <strong>Forecast is an estimate, not a guarantee.</strong>
                   <span>
                     {forecasts.length > 0
-                      ? `Forecast dates: ${dateLabel(forecasts[0].date)} – ${dateLabel(forecasts[forecasts.length - 1].date)}.`
+                      ? `Forecast dates: ${dateLabel(
+                          forecasts[0].date
+                        )} – ${dateLabel(
+                          forecasts[forecasts.length - 1].date
+                        )}.`
                       : "No forecast points were returned by the backend."}
                     {forecastStale ? " This forecast is stale." : ""}
                   </span>
@@ -596,27 +835,60 @@ export default function App() {
 
             <article className="panel insight-panel">
               <div className="panel-heading">
-                <div><h3>AI market insight</h3><p>Based on the connected model output</p></div>
-                <span className="ai-mark">AI</span>
+                <div>
+                  <h3>SVR market insight</h3>
+                  <p>Based on the connected SVR model output</p>
+                </div>
+                <span className="ai-mark">SVR</span>
               </div>
+
               <div className="insight-hero">
-                <div className="insight-trend"><TrendingUp size={19} /><span>Seven-day model forecast</span></div>
+                <div className="insight-trend">
+                  <TrendingUp size={19} />
+                  <span>Seven-day SVR forecast</span>
+                </div>
+
                 <div className="insight-price">
                   {forecastPrice !== undefined ? money(forecastPrice) : "—"}
                   <span>/quintal</span>
                 </div>
-                <p>Last value returned by the XGBoost forecast endpoint.</p>
+
+                <p>Last value returned by the SVR forecast endpoint.</p>
               </div>
-              <div className="insight-detail"><span>Commodity</span><strong>Onion</strong></div>
-              <div className="insight-detail"><span>Market</span><strong>Sambhal, UP</strong></div>
-              <div className="insight-detail"><span>Model</span><strong>{String(modelName)}</strong></div>
+
+              <div className="insight-detail">
+                <span>Commodity</span>
+                <strong>Onion</strong>
+              </div>
+
+              <div className="insight-detail">
+                <span>Market</span>
+                <strong>Sambhal, UP</strong>
+              </div>
+
+              <div className="insight-detail">
+                <span>Model</span>
+                <strong>{String(modelName)}</strong>
+              </div>
+
               <div className="insight-detail">
                 <span>Forecast status</span>
-                <span className="status-badge"><i />{forecastStale ? "Outdated" : forecasts.length ? "Available" : "Unavailable"}</span>
+                <span className="status-badge">
+                  <i />
+                  {forecastStale
+                    ? "Outdated"
+                    : forecasts.length
+                      ? "Available"
+                      : "Unavailable"}
+                </span>
               </div>
+
               <div className="insight-disclaimer">
                 <CircleHelp size={15} />
-                <span>Check the source date and local market conditions before making selling decisions.</span>
+                <span>
+                  Check the source date and local market conditions before
+                  making selling decisions.
+                </span>
               </div>
             </article>
           </section>
@@ -625,8 +897,12 @@ export default function App() {
             <div className="panel-heading mandi-heading">
               <div>
                 <h3>Historical price records</h3>
-                <p>Search actual observations from the connected Sambhal dataset.</p>
+                <p>
+                  Search actual observations from the connected Sambhal
+                  dataset.
+                </p>
               </div>
+
               <div className="table-actions">
                 <label className="search-box">
                   <Search size={15} />
@@ -639,17 +915,36 @@ export default function App() {
                 </label>
               </div>
             </div>
+
             <div className="quantity-row">
               <div>
                 <span className="quantity-label">Reference quantity</span>
-                <span className="quantity-sub">Used to calculate gross value, not transport or profit</span>
+                <span className="quantity-sub">
+                  Used to calculate gross value, not transport or profit
+                </span>
               </div>
+
               <div className="quantity-control">
-                <button onClick={() => setQuantity(Math.max(1, quantity - 5))} aria-label="Decrease quantity">−</button>
-                <strong>{quantity} <small>qtl</small></strong>
-                <button onClick={() => setQuantity(quantity + 5)} aria-label="Increase quantity">+</button>
+                <button
+                  onClick={() => setQuantity(Math.max(1, quantity - 5))}
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+
+                <strong>
+                  {quantity} <small>qtl</small>
+                </strong>
+
+                <button
+                  onClick={() => setQuantity(quantity + 5)}
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
               </div>
             </div>
+
             <div className="table-scroll">
               <table>
                 <thead>
@@ -657,33 +952,53 @@ export default function App() {
                     <th>DATE</th>
                     <th>COMMODITY</th>
                     <th>MARKET</th>
-                    <th>MODAL PRICE <span>₹/qtl</span></th>
-                    <th>GROSS VALUE <span>{quantity} qtl</span></th>
+                    <th>
+                      MODAL PRICE <span>₹/qtl</span>
+                    </th>
+                    <th>
+                      GROSS VALUE <span>{quantity} qtl</span>
+                    </th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {[...filteredPrices].reverse().slice(0, 50).map((point) => (
                     <tr key={point.date}>
-                      <td><strong>{dateLabel(point.date)}</strong></td>
+                      <td>
+                        <strong>{dateLabel(point.date)}</strong>
+                      </td>
                       <td>Onion</td>
                       <td>Sambhal, Uttar Pradesh</td>
-                      <td><strong className="price-cell">{money(point.price)}</strong></td>
-                      <td><strong>{money(point.price * quantity)}</strong></td>
+                      <td>
+                        <strong className="price-cell">
+                          {money(point.price)}
+                        </strong>
+                      </td>
+                      <td>
+                        <strong>{money(point.price * quantity)}</strong>
+                      </td>
                     </tr>
                   ))}
+
                   {filteredPrices.length === 0 && (
-                    <tr><td colSpan={5} className="empty-state">
-                      {loading ? "Loading price records…" : "No records match your search."}
-                    </td></tr>
+                    <tr>
+                      <td colSpan={5} className="empty-state">
+                        {loading
+                          ? "Loading price records…"
+                          : "No records match your search."}
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>
             </div>
+
             <div className="table-footer">
               <span>
-                Showing <strong>{Math.min(filteredPrices.length, 50)}</strong> of{" "}
-                <strong>{filteredPrices.length}</strong> matching records
+                Showing <strong>{Math.min(filteredPrices.length, 50)}</strong>{" "}
+                of <strong>{filteredPrices.length}</strong> matching records
               </span>
+
               <span className="footer-explain">
                 <Database size={14} /> Historical backend data
               </span>
@@ -692,7 +1007,10 @@ export default function App() {
 
           <section className="bottom-grid" id="integrity-section">
             <article className="panel integrity-panel">
-              <div className="mini-panel-icon"><Fingerprint size={19} /></div>
+              <div className="mini-panel-icon">
+                <Fingerprint size={19} />
+              </div>
+
               <div className="mini-panel-copy">
                 <h3>Data integrity</h3>
                 <p>
@@ -700,25 +1018,39 @@ export default function App() {
                     ? String(integritySummary)
                     : "Integrity details are supplied by the backend when available."}
                 </p>
-                <span className="mini-link"><ShieldCheck size={14} /> API integrity endpoint</span>
+                <span className="mini-link">
+                  <ShieldCheck size={14} /> API integrity endpoint
+                </span>
               </div>
             </article>
+
             <article className="panel weather-panel">
-              <div className="weather-icon"><Database size={24} /></div>
+              <div className="weather-icon">
+                <Database size={24} />
+              </div>
+
               <div className="mini-panel-copy">
                 <h3>Data coverage</h3>
                 <p>
-                  {prices.length} historical price records loaded for Onion in Sambhal.
-                  {latestHistoricalDate ? ` Latest date: ${dateLabel(latestHistoricalDate)}.` : ""}
+                  {prices.length} historical price records loaded for Onion in
+                  Sambhal.
+                  {latestHistoricalDate
+                    ? ` Latest date: ${dateLabel(latestHistoricalDate)}.`
+                    : ""}
                 </p>
-                <span className="mini-link"><Activity size={14} /> Connected to FastAPI</span>
+                <span className="mini-link">
+                  <Activity size={14} /> Connected to FastAPI
+                </span>
               </div>
             </article>
           </section>
 
           <footer className="footer">
             <span>© 2026 MandiMitr · Academic project prototype</span>
-            <span><i className="status-dot" /> Historical data and model estimates · Not financial advice</span>
+            <span>
+              <i className="status-dot" /> Historical data and SVR model
+              estimates · Not financial advice
+            </span>
           </footer>
         </div>
       </main>
@@ -733,8 +1065,12 @@ export default function App() {
 
       {toast && (
         <div className="toast">
-          <Check size={16} />{toast}
-          <button onClick={() => setToast("")} aria-label="Dismiss notification">
+          <Check size={16} />
+          {toast}
+          <button
+            onClick={() => setToast("")}
+            aria-label="Dismiss notification"
+          >
             <X size={14} />
           </button>
         </div>

@@ -1,0 +1,79 @@
+{
+    "commodity": "Onion",
+    "state": "Uttar Pradesh",
+    "district": "Sambhal",
+    "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_7",
+        "lag_14",
+        "mean_3",
+        "mean_7",
+        "mean_14",
+        "std_7",
+        "std_14",
+        "change_1",
+        "change_3",
+        "change_7",
+        "return_1",
+        "return_3",
+        "momentum_1",
+        "acceleration_1",
+        "direction_balance_7",
+        "trend_7",
+        "trend_14",
+        "day_of_week",
+        "month",
+        "day_of_year_sin",
+        "day_of_year_cos"
+    ],
+    "test_size": 0.2,
+    "training_rows": 1367,
+    "test_rows": 342,
+    "best_kernel_by_training_cv": "rbf",
+    "persistence_metrics": {
+        "MAE": 61.8421052631579,
+        "RMSE": 118.87016849935196,
+        "MAPE": 3.775761789900161
+    },
+    "experiments": [
+        {
+            "kernel": "rbf",
+            "cv_mae": 89.95811038850435,
+            "test_mae": 60.80067503208223,
+            "test_rmse": 107.15304165494663,
+            "test_mape": 3.7071175745109763,
+            "best_params": {
+                "regressor__svr__C": 10,
+                "regressor__svr__epsilon": 0.05,
+                "regressor__svr__gamma": 0.001
+            }
+        },
+        {
+            "kernel": "linear",
+            "cv_mae": 91.62648481122824,
+            "test_mae": 61.910751846896254,
+            "test_rmse": 110.16632631557215,
+            "test_mape": 3.784151071044705,
+            "best_params": {
+                "regressor__svr__C": 1,
+                "regressor__svr__epsilon": 0.05
+            }
+        },
+        {
+            "kernel": "poly",
+            "cv_mae": 90.25586033341123,
+            "test_mae": 61.83579827185478,
+            "test_rmse": 108.3109934409334,
+            "test_mape": 3.7692402669945646,
+            "best_params": {
+                "regressor__svr__C": 10,
+                "regressor__svr__coef0": 1,
+                "regressor__svr__degree": 2,
+                "regressor__svr__epsilon": 0.2,
+                "regressor__svr__gamma": 0.001
+            }
+        }
+    ]
+}

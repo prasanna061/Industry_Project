@@ -26,9 +26,7 @@ async function request<T>(path: string): Promise<T> {
   try {
     response = await fetch(`${API_BASE_URL}${path}`);
   } catch {
-    throw new Error(
-      "Cannot connect to the backend. Make sure the FastAPI server is running."
-    );
+    throw new Error("Cannot connect to the backend.");
   }
 
   if (!response.ok) {
@@ -84,22 +82,66 @@ function firstValue(
 function toPrice(value: unknown): number | null {
   const number = Number(value);
 
-  return Number.isFinite(number) && number > 0
+  return Number.isFinite(number) && number >= 0
     ? number
     : null;
 }
 
 function toDate(value: unknown): string {
-  if (value === undefined || value === null) {
-    return "";
-  }
+  if (value === undefined || value === null) return "";
 
   const text = String(value);
-  const date = new Date(text);
+  const parsed = new Date(text);
 
-  return Number.isNaN(date.getTime())
+  return Number.isNaN(parsed.getTime())
     ? text
-    : date.toISOString().slice(0, 10);
+    : parsed.toISOString().slice(0, 10);
+}
+
+function parseForecast(response: unknown): ForecastResponse {
+  const object = asObject(response);
+
+  const rows = findArray(response, [
+    "forecast",
+    "forecasts",
+    "predictions",
+    "data",
+  ]);
+
+  const points = rows
+    .map((row) => ({
+      date: toDate(
+        firstValue(row, ["report_date", "date", "forecast_date"])
+      ),
+      price: toPrice(
+        firstValue(row, [
+          "predicted_modal_price",
+          "predicted_price",
+          "price",
+        ])
+      ),
+    }))
+    .filter(
+      (point): point is ForecastPoint =>
+        Boolean(point.date) && point.price !== null
+    );
+
+  const staleValue = object.data_is_stale;
+  const latestDate = object.latest_observation_date;
+  const message = object.disclaimer;
+
+  return {
+    points,
+    stale:
+      staleValue === true ||
+      staleValue === "true" ||
+      staleValue === 1,
+    latestHistoricalDate: latestDate
+      ? toDate(latestDate)
+      : null,
+    message: message ? String(message) : null,
+    raw: object,
+  };
 }
 
 export async function getHealth(): Promise<Record<string, unknown>> {
@@ -111,34 +153,14 @@ export async function getPrices(limit = 365): Promise<PricePoint[]> {
     `/api/prices?commodity=Onion&market=Sambhal&limit=${limit}`
   );
 
-  return findArray(response, [
-    "prices",
-    "history",
-    "data",
-    "items",
-    "records",
-  ])
+  return findArray(response, ["prices"])
     .map((row) => ({
-      date: toDate(
-        firstValue(row, [
-          "date",
-          "report_date",
-          "arrival_date",
-          "day",
-        ])
-      ),
-      price: toPrice(
-        firstValue(row, [
-          "modal_price",
-          "price",
-          "modalPrice",
-          "value",
-        ])
-      ),
+      date: toDate(row.report_date),
+      price: toPrice(row.modal_price),
     }))
     .filter(
-      (row): row is { date: string; price: number } =>
-        Boolean(row.date) && row.price !== null
+      (point): point is PricePoint =>
+        Boolean(point.date) && point.price !== null
     );
 }
 
@@ -149,86 +171,7 @@ export async function getForecast(
     `/api/forecasts?commodity=Onion&market=Sambhal&horizon=${horizon}`
   );
 
-  const object = asObject(response);
-
-  // The backend returns "forecast", with rows containing
-  // "report_date" and "predicted_modal_price".
-  const rows = findArray(response, [
-    "forecast",
-    "forecasts",
-    "predictions",
-    "data",
-    "items",
-    "results",
-  ]);
-
-  const points: ForecastPoint[] = rows
-    .map((row) => {
-      const date = toDate(
-        firstValue(row, [
-          "report_date",
-          "date",
-          "forecast_date",
-          "target_date",
-          "day",
-        ])
-      );
-
-      const price = toPrice(
-        firstValue(row, [
-          "predicted_modal_price",
-          "predicted_price",
-          "forecast_price",
-          "modal_price",
-          "prediction",
-          "price",
-          "yhat",
-        ])
-      );
-
-      return { date, price };
-    })
-    .filter(
-      (row): row is { date: string; price: number } =>
-        Boolean(row.date) && row.price !== null
-    );
-
-  const staleValue = firstValue(object, [
-    "data_is_stale",
-    "stale",
-    "is_stale",
-    "forecast_stale",
-  ]);
-
-  const stale =
-    staleValue === true ||
-    staleValue === "true" ||
-    staleValue === 1;
-
-  const latestHistoricalDate = firstValue(object, [
-    "latest_observation_date",
-    "latest_historical_date",
-    "latest_date",
-    "data_through",
-    "last_observed_date",
-  ]);
-
-  const message = firstValue(object, [
-    "disclaimer",
-    "message",
-    "warning",
-    "status_message",
-  ]);
-
-  return {
-    points,
-    stale,
-    latestHistoricalDate: latestHistoricalDate
-      ? toDate(latestHistoricalDate)
-      : null,
-    message: message ? String(message) : null,
-    raw: object,
-  };
+  return parseForecast(response);
 }
 
 export async function getModelInfo(): Promise<Record<string, unknown>> {

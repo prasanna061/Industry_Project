@@ -1,0 +1,4 @@
+experiment,feature_count,cv_mae,test_mae,test_rmse,test_mape,best_params
+compact,24,89.95811038850435,60.80067503208223,107.15304165494663,3.7071175745109763,"{'regressor__svr__C': 10, 'regressor__svr__epsilon': 0.05, 'regressor__svr__gamma': 0.001}"
+trend_focused,36,90.43840528747847,60.990843071555396,106.37611122517107,3.7052638821649833,"{'regressor__svr__C': 10, 'regressor__svr__epsilon': 0.05, 'regressor__svr__gamma': 0.001}"
+full_83,83,91.64058353946639,61.8236719671688,104.77448942838869,3.7581853339186795,"{'regressor__svr__C': 10, 'regressor__svr__epsilon': 0.1, 'regressor__svr__gamma': 0.001}"

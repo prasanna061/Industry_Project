@@ -1,0 +1,176 @@
+{
+    "model_type": "Adaptive Sample-Weighted SVR",
+    "commodity": "Onion",
+    "state": "Uttar Pradesh",
+    "district": "Sambhal",
+    "test_size": 0.2,
+    "training_observations": 1367,
+    "test_observations": 342,
+    "feature_count": 83,
+    "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_4",
+        "lag_5",
+        "lag_7",
+        "lag_10",
+        "lag_14",
+        "lag_21",
+        "lag_30",
+        "mean_3",
+        "median_3",
+        "std_3",
+        "range_3",
+        "mean_5",
+        "median_5",
+        "std_5",
+        "range_5",
+        "mean_7",
+        "median_7",
+        "std_7",
+        "range_7",
+        "mean_14",
+        "median_14",
+        "std_14",
+        "range_14",
+        "mean_21",
+        "median_21",
+        "std_21",
+        "range_21",
+        "mean_30",
+        "median_30",
+        "std_30",
+        "range_30",
+        "change_1",
+        "return_1",
+        "change_2",
+        "return_2",
+        "change_3",
+        "return_3",
+        "change_5",
+        "return_5",
+        "change_7",
+        "return_7",
+        "change_14",
+        "return_14",
+        "momentum_1",
+        "momentum_2",
+        "momentum_3",
+        "acceleration_1",
+        "acceleration_2",
+        "momentum_change",
+        "positive_days_7",
+        "negative_days_7",
+        "zero_change_days_7",
+        "direction_balance_7",
+        "consecutive_direction",
+        "trend_3",
+        "trend_7",
+        "trend_14",
+        "trend_30",
+        "price_vs_mean_7",
+        "price_vs_median_7",
+        "price_vs_mean_14",
+        "price_vs_median_14",
+        "price_vs_mean_30",
+        "price_vs_median_30",
+        "volatility_7",
+        "absolute_volatility_7",
+        "volatility_14",
+        "absolute_volatility_14",
+        "volatility_30",
+        "absolute_volatility_30",
+        "last_absolute_change",
+        "last_percentage_change",
+        "largest_recent_change",
+        "price_range_7",
+        "day_of_week",
+        "month",
+        "day_of_year",
+        "day_of_year_sin",
+        "day_of_year_cos",
+        "days_since_last_observation"
+    ],
+    "selected_weight_strength": 0.0,
+    "maximum_sample_weight": 4.0,
+    "weighting_experiments": [
+        {
+            "strength": 0.0,
+            "cv_mae": 91.95298010090372,
+            "best_params": {
+                "regressor__svr__C": 10,
+                "regressor__svr__epsilon": 0.1,
+                "regressor__svr__gamma": 0.001
+            },
+            "average_weight": 1.0,
+            "maximum_weight": 1.0
+        },
+        {
+            "strength": 0.5,
+            "cv_mae": 95.55790139489447,
+            "best_params": {
+                "regressor__svr__C": 10,
+                "regressor__svr__epsilon": 0.05,
+                "regressor__svr__gamma": 0.001
+            },
+            "average_weight": 1.5141243156149171,
+            "maximum_weight": 2.5
+        },
+        {
+            "strength": 1.0,
+            "cv_mae": 97.98017235323285,
+            "best_params": {
+                "regressor__svr__C": 10,
+                "regressor__svr__epsilon": 0.1,
+                "regressor__svr__gamma": 0.001
+            },
+            "average_weight": 2.0282486312298342,
+            "maximum_weight": 4.0
+        },
+        {
+            "strength": 1.5,
+            "cv_mae": 98.05242860796643,
+            "best_params": {
+                "regressor__svr__C": 10,
+                "regressor__svr__epsilon": 0.05,
+                "regressor__svr__gamma": 0.001
+            },
+            "average_weight": 2.34361596722938,
+            "maximum_weight": 4.0
+        },
+        {
+            "strength": 2.0,
+            "cv_mae": 97.96665967127855,
+            "best_params": {
+                "regressor__svr__C": 10,
+                "regressor__svr__epsilon": 0.2,
+                "regressor__svr__gamma": 0.001
+            },
+            "average_weight": 2.548580995836801,
+            "maximum_weight": 4.0
+        }
+    ],
+    "unweighted_test_metrics": {
+        "MAE": 61.91076208763319,
+        "RMSE": 104.67777364037569,
+        "MAPE": 3.7687760589328976
+    },
+    "weighted_test_metrics": {
+        "MAE": 61.91076208763319,
+        "RMSE": 104.67777364037569,
+        "MAPE": 3.7687760589328976
+    },
+    "persistence_metrics": {
+        "MAE": 61.8421052631579,
+        "RMSE": 118.87016849935196,
+        "MAPE": 3.775761789900161
+    },
+    "rolling_average_metrics": {
+        "MAE": 71.21971595655806,
+        "RMSE": 136.6814676780859,
+        "MAPE": 4.4489624167345285
+    },
+    "weighted_improvement_percent": 0.0,
+    "forecast_days": 7
+}

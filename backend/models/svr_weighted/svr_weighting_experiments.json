@@ -1,0 +1,57 @@
+[
+    {
+        "strength": 0.0,
+        "cv_mae": 91.95298010090372,
+        "best_params": {
+            "regressor__svr__C": 10,
+            "regressor__svr__epsilon": 0.1,
+            "regressor__svr__gamma": 0.001
+        },
+        "average_weight": 1.0,
+        "maximum_weight": 1.0
+    },
+    {
+        "strength": 0.5,
+        "cv_mae": 95.55790139489447,
+        "best_params": {
+            "regressor__svr__C": 10,
+            "regressor__svr__epsilon": 0.05,
+            "regressor__svr__gamma": 0.001
+        },
+        "average_weight": 1.5141243156149171,
+        "maximum_weight": 2.5
+    },
+    {
+        "strength": 1.0,
+        "cv_mae": 97.98017235323285,
+        "best_params": {
+            "regressor__svr__C": 10,
+            "regressor__svr__epsilon": 0.1,
+            "regressor__svr__gamma": 0.001
+        },
+        "average_weight": 2.0282486312298342,
+        "maximum_weight": 4.0
+    },
+    {
+        "strength": 1.5,
+        "cv_mae": 98.05242860796643,
+        "best_params": {
+            "regressor__svr__C": 10,
+            "regressor__svr__epsilon": 0.05,
+            "regressor__svr__gamma": 0.001
+        },
+        "average_weight": 2.34361596722938,
+        "maximum_weight": 4.0
+    },
+    {
+        "strength": 2.0,
+        "cv_mae": 97.96665967127855,
+        "best_params": {
+            "regressor__svr__C": 10,
+            "regressor__svr__epsilon": 0.2,
+            "regressor__svr__gamma": 0.001
+        },
+        "average_weight": 2.548580995836801,
+        "maximum_weight": 4.0
+    }
+]

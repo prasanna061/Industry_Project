@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+.vite/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Large raw source datasets
+/data/2019.csv
+/data/2020.csv
+/data/2021.csv
+/data/2022.csv
+/data/2023.csv
+/data/2024.csv
+/data/2025.csv
+/data/2026.csv
+/backend/data/historical_prices.csv

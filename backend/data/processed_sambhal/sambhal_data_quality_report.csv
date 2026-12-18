@@ -1,0 +1,4 @@
+state,district,market,commodity,raw_market_rows,valid_faq_rows,daily_observations,first_date,last_date,unique_varieties,unique_grades,median_rows_per_day,maximum_rows_per_day,median_gap_days
+Uttar Pradesh,Sambhal,Sambhal APMC,Onion,47,47,46,2025-12-03,2026-04-17,Onion,FAQ,1.0,2,2.0
+Uttar Pradesh,Sambhal,Sambhal APMC,Potato,57,57,54,2025-12-04,2026-04-20,Desi | Other,FAQ,1.0,2,2.0
+Uttar Pradesh,Sambhal,Sambhal APMC,Tomato,47,47,46,2025-12-05,2026-04-20,Deshi,FAQ,1.0,2,2.0

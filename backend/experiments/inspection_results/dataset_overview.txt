@@ -1,0 +1,19 @@
+COMBINED DATASET INSPECTION
+==================================================
+Files processed: 8
+Total rows: 32,545,542
+Total commodities: 373
+Market-commodity combinations: 111,668
+First date: 2019-01-01 00:00:00
+Last date: 2026-04-21 00:00:00
+
+DATA QUALITY
+--------------------------------------------------
+Invalid dates: 0
+Invalid modal prices: 0
+Invalid minimum prices: 0
+Invalid maximum prices: 0
+Zero or negative modal prices: 0
+
+Duplicate checks have not yet been run globally.
+Verify price units before modelling.
