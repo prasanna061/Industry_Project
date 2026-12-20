@@ -2,6 +2,8 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
+export type Commodity = "Onion" | "Potato" | "Tomato";
+
 export type PricePoint = {
   date: string;
   price: number;
@@ -20,164 +22,235 @@ export type ForecastResponse = {
   raw: Record<string, unknown>;
 };
 
+export type ModelInfo = {
+  model?: string;
+  commodity?: string;
+  market?: string;
+  state?: string;
+  metrics?: Record<string, number>;
+  persistence_metrics?: Record<string, number>;
+  best_parameters?: Record<string, unknown>;
+  training_rows?: number;
+  test_rows?: number;
+  usable_samples?: number;
+  latest_observation_date?: string | null;
+  [key: string]: unknown;
+};
+
+export type HealthResponse = {
+  status?: string;
+  model?: string;
+  market?: string;
+  commodities?: Record<
+    string,
+    {
+      historical_data_exists?: boolean;
+      svr_forecast_exists?: boolean;
+      svr_config_exists?: boolean;
+    }
+  >;
+  [key: string]: unknown;
+};
+
+export type IntegrityResponse = {
+  dataset?: string;
+  commodity?: string;
+  market?: string;
+  valid_observations?: number;
+  first_observation_date?: string;
+  latest_observation_date?: string;
+  positive_prices_only?: boolean;
+  [key: string]: unknown;
+};
+
 async function request<T>(path: string): Promise<T> {
   let response: Response;
 
   try {
     response = await fetch(`${API_BASE_URL}${path}`);
   } catch {
-    throw new Error("Cannot connect to the backend.");
+    throw new Error(
+      "Cannot connect to the backend. Check that the FastAPI server is running."
+    );
   }
 
   if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(
-      `API error (${response.status}): ${detail || response.statusText}`
-    );
+    let detail = response.statusText;
+
+    try {
+      const errorBody = await response.json();
+      detail =
+        errorBody?.detail ||
+        errorBody?.message ||
+        JSON.stringify(errorBody);
+    } catch {
+      // Keep the HTTP status text if the response is not JSON.
+    }
+
+    throw new Error(`API error (${response.status}): ${detail}`);
   }
 
   return response.json() as Promise<T>;
 }
 
-function asObject(value: unknown): Record<string, unknown> {
-  return value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+function buildQuery(params: Record<string, string | number>): string {
+  return new URLSearchParams(
+    Object.entries(params).map(([key, value]) => [key, String(value)])
+  ).toString();
 }
 
-function findArray(
-  response: unknown,
-  keys: string[]
-): Record<string, unknown>[] {
-  if (Array.isArray(response)) {
-    return response.map(asObject);
+function parsePrice(value: unknown): number | null {
+  const parsed = Number(value);
+
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function parseDate(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
   }
 
-  const object = asObject(response);
+  const parsed = new Date(value);
 
-  for (const key of keys) {
-    if (Array.isArray(object[key])) {
-      return (object[key] as unknown[]).map(asObject);
-    }
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
   }
 
-  return [];
+  return value.slice(0, 10);
 }
 
-function firstValue(
-  object: Record<string, unknown>,
-  keys: string[]
-): unknown {
-  for (const key of keys) {
-    if (object[key] !== undefined && object[key] !== null) {
-      return object[key];
-    }
+// ============================================================
+// HEALTH
+// ============================================================
+
+export async function getHealth(): Promise<HealthResponse> {
+  return request<HealthResponse>("/api/health");
+}
+
+// ============================================================
+// HISTORICAL PRICES
+// ============================================================
+
+export async function getPrices(
+  limit = 365,
+  commodity: Commodity = "Onion"
+): Promise<PricePoint[]> {
+  const query = buildQuery({
+    commodity,
+    market: "Sambhal",
+    limit,
+  });
+
+  const response = await request<{
+    prices?: Array<{
+      report_date?: string;
+      date?: string;
+      modal_price?: number | string;
+      price?: number | string;
+    }>;
+  }>(`/api/prices?${query}`);
+
+  if (!Array.isArray(response.prices)) {
+    return [];
   }
 
-  return undefined;
+  return response.prices
+    .map((row) => {
+      const date = parseDate(row.report_date ?? row.date);
+      const price = parsePrice(row.modal_price ?? row.price);
+
+      if (!date || price === null) {
+        return null;
+      }
+
+      return { date, price };
+    })
+    .filter((point): point is PricePoint => point !== null)
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function toPrice(value: unknown): number | null {
-  const number = Number(value);
+// ============================================================
+// FORECASTS
+// ============================================================
 
-  return Number.isFinite(number) && number >= 0
-    ? number
-    : null;
-}
+export async function getForecast(
+  horizon = 7,
+  commodity: Commodity = "Onion"
+): Promise<ForecastResponse> {
+  const query = buildQuery({
+    commodity,
+    market: "Sambhal",
+    horizon,
+  });
 
-function toDate(value: unknown): string {
-  if (value === undefined || value === null) return "";
+  const raw = await request<Record<string, unknown>>(
+    `/api/forecasts?${query}`
+  );
 
-  const text = String(value);
-  const parsed = new Date(text);
+  const forecastRows = Array.isArray(raw.forecast)
+    ? (raw.forecast as Array<Record<string, unknown>>)
+    : [];
 
-  return Number.isNaN(parsed.getTime())
-    ? text
-    : parsed.toISOString().slice(0, 10);
-}
+  const points = forecastRows
+    .map((row) => {
+      const date = parseDate(
+        row.report_date ?? row.date ?? row.forecast_date
+      );
 
-function parseForecast(response: unknown): ForecastResponse {
-  const object = asObject(response);
+      const price = parsePrice(
+        row.predicted_modal_price ?? row.predicted_price ?? row.price
+      );
 
-  const rows = findArray(response, [
-    "forecast",
-    "forecasts",
-    "predictions",
-    "data",
-  ]);
+      if (!date || price === null) {
+        return null;
+      }
 
-  const points = rows
-    .map((row) => ({
-      date: toDate(
-        firstValue(row, ["report_date", "date", "forecast_date"])
-      ),
-      price: toPrice(
-        firstValue(row, [
-          "predicted_modal_price",
-          "predicted_price",
-          "price",
-        ])
-      ),
-    }))
-    .filter(
-      (point): point is ForecastPoint =>
-        Boolean(point.date) && point.price !== null
-    );
+      return { date, price };
+    })
+    .filter((point): point is ForecastPoint => point !== null)
+    .sort((a, b) => a.date.localeCompare(b.date));
 
-  const staleValue = object.data_is_stale;
-  const latestDate = object.latest_observation_date;
-  const message = object.disclaimer;
+  const latestHistoricalDate = parseDate(
+    raw.latest_observation_date
+  );
+
+  const dataIsStale = raw.data_is_stale === true;
+  const forecastIsStale = raw.forecast_is_stale === true;
 
   return {
     points,
-    stale:
-      staleValue === true ||
-      staleValue === "true" ||
-      staleValue === 1,
-    latestHistoricalDate: latestDate
-      ? toDate(latestDate)
-      : null,
-    message: message ? String(message) : null,
-    raw: object,
+    stale: dataIsStale || forecastIsStale,
+    latestHistoricalDate,
+    message:
+      typeof raw.disclaimer === "string"
+        ? raw.disclaimer
+        : null,
+    raw,
   };
 }
 
-export async function getHealth(): Promise<Record<string, unknown>> {
-  return request("/api/health");
+// ============================================================
+// MODEL INFORMATION
+// ============================================================
+
+export async function getModelInfo(
+  commodity: Commodity = "Onion"
+): Promise<ModelInfo> {
+  const query = buildQuery({ commodity });
+
+  return request<ModelInfo>(`/api/model/info?${query}`);
 }
 
-export async function getPrices(limit = 365): Promise<PricePoint[]> {
-  const response = await request<unknown>(
-    `/api/prices?commodity=Onion&market=Sambhal&limit=${limit}`
+// ============================================================
+// DATA INTEGRITY
+// ============================================================
+
+export async function getIntegrity(
+  commodity: Commodity = "Onion"
+): Promise<IntegrityResponse> {
+  const query = buildQuery({ commodity });
+
+  return request<IntegrityResponse>(
+    `/api/integrity/status?${query}`
   );
-
-  return findArray(response, ["prices"])
-    .map((row) => ({
-      date: toDate(row.report_date),
-      price: toPrice(row.modal_price),
-    }))
-    .filter(
-      (point): point is PricePoint =>
-        Boolean(point.date) && point.price !== null
-    );
-}
-
-export async function getForecast(
-  horizon = 7
-): Promise<ForecastResponse> {
-  const response = await request<unknown>(
-    `/api/forecasts?commodity=Onion&market=Sambhal&horizon=${horizon}`
-  );
-
-  return parseForecast(response);
-}
-
-export async function getModelInfo(): Promise<Record<string, unknown>> {
-  return request("/api/model/info");
-}
-
-export async function getIntegrity(): Promise<Record<string, unknown>> {
-  return request("/api/integrity/status");
 }

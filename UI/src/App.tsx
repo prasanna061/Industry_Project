@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowDownRight,
@@ -40,7 +40,11 @@ import {
   getIntegrity,
   getModelInfo,
   getPrices,
+  type Commodity,
   type ForecastPoint,
+  type HealthResponse,
+  type IntegrityResponse,
+  type ModelInfo,
   type PricePoint,
 } from "./services/api";
 
@@ -60,15 +64,34 @@ type ChartPoint = {
   forecast?: number;
 };
 
+const COMMODITIES: Commodity[] = ["Onion", "Potato", "Tomato"];
+
+function getMetric(
+  metrics: Record<string, number> | undefined,
+  metricName: string
+): number | null {
+  if (!metrics) return null;
+
+  const key = Object.keys(metrics).find(
+    (item) => item.toLowerCase() === metricName.toLowerCase()
+  );
+
+  if (!key) return null;
+
+  const value = Number(metrics[key]);
+
+  return Number.isFinite(value) ? value : null;
+}
+
 export default function App() {
+  const [commodity, setCommodity] = useState<Commodity>("Onion");
+
   const [prices, setPrices] = useState<PricePoint[]>([]);
   const [forecasts, setForecasts] = useState<ForecastPoint[]>([]);
-  const [health, setHealth] = useState<Record<string, unknown> | null>(null);
-  const [modelInfo, setModelInfo] = useState<Record<string, unknown> | null>(
-    null
-  );
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [modelInfo, setModelInfo] = useState<ModelInfo | null>(null);
   const [integrity, setIntegrity] =
-    useState<Record<string, unknown> | null>(null);
+    useState<IntegrityResponse | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -85,9 +108,24 @@ export default function App() {
   const [showHelp, setShowHelp] = useState(false);
   const [toast, setToast] = useState("");
 
-  async function loadDashboard() {
+  // Prevent an older request from overwriting data for a newly selected crop.
+  const requestId = useRef(0);
+
+  async function loadDashboard(selectedCommodity: Commodity) {
+    const currentRequest = ++requestId.current;
+
     setLoading(true);
     setError("");
+
+    // Clear old commodity data while the new selection loads.
+    setPrices([]);
+    setForecasts([]);
+    setModelInfo(null);
+    setIntegrity(null);
+    setHealth(null);
+    setLatestHistoricalDate(null);
+    setForecastStale(false);
+    setSearch("");
 
     try {
       const [
@@ -97,12 +135,15 @@ export default function App() {
         modelResult,
         integrityResult,
       ] = await Promise.all([
-        getPrices(365),
-        getForecast(7),
+        getPrices(365, selectedCommodity),
+        getForecast(7, selectedCommodity),
         getHealth(),
-        getModelInfo(),
-        getIntegrity(),
+        getModelInfo(selectedCommodity),
+        getIntegrity(selectedCommodity),
       ]);
+
+      // Ignore results if another commodity was selected meanwhile.
+      if (currentRequest !== requestId.current) return;
 
       const sortedPrices = [...historyResult].sort((a, b) =>
         a.date.localeCompare(b.date)
@@ -118,19 +159,16 @@ export default function App() {
       setModelInfo(modelResult);
       setIntegrity(integrityResult);
 
-      setLatestHistoricalDate(
-        forecastResult.latestHistoricalDate ||
-          sortedPrices.at(-1)?.date ||
-          null
-      );
-
       const lastDate =
         forecastResult.latestHistoricalDate ||
         sortedPrices.at(-1)?.date ||
         null;
 
+      setLatestHistoricalDate(lastDate);
+
       const daysOld = lastDate
-        ? (Date.now() - new Date(`${lastDate}T00:00:00`).getTime()) /
+        ? (Date.now() -
+            new Date(`${lastDate}T00:00:00`).getTime()) /
           (1000 * 60 * 60 * 24)
         : Infinity;
 
@@ -138,21 +176,30 @@ export default function App() {
 
       if (sortedPrices.length === 0) {
         setError(
-          "The API connected, but no historical prices were returned. Check the backend dataset and API response."
+          `The API connected, but no historical ${selectedCommodity.toLowerCase()} prices were returned. Check the backend dataset and API response.`
         );
       }
     } catch (err) {
+      if (currentRequest !== requestId.current) return;
+
       setError(
         err instanceof Error ? err.message : "Unable to load dashboard data."
       );
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) {
+        setLoading(false);
+      }
     }
   }
 
   useEffect(() => {
-    void loadDashboard();
-  }, []);
+    void loadDashboard(commodity);
+
+    return () => {
+      // Invalidate requests when the selected commodity changes or component unmounts.
+      requestId.current += 1;
+    };
+  }, [commodity]);
 
   const latestPrice = prices.at(-1);
   const previousPrice = prices.length > 1 ? prices.at(-2) : undefined;
@@ -219,7 +266,11 @@ export default function App() {
 
   function exportCsv() {
     const rows = [
-      ["Date", "Historical modal price (₹/quintal)", "SVR forecast (₹/quintal)"],
+      [
+        "Date",
+        `Historical ${commodity} modal price (₹/quintal)`,
+        "SVR forecast (₹/quintal)",
+      ],
       ...chartData.map((point) => [
         point.day,
         point.actual?.toString() ?? "",
@@ -239,23 +290,32 @@ export default function App() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "sambhal-onion-prices-and-svr-forecast.csv";
+    link.download = `sambhal-${commodity.toLowerCase()}-prices-and-svr-forecast.csv`;
     link.click();
 
     URL.revokeObjectURL(url);
-    setToast("Price history and SVR forecast exported");
+    setToast(`${commodity} price history and SVR forecast exported`);
   }
 
   const modelName =
-    modelInfo?.model_name ??
     modelInfo?.model ??
+    modelInfo?.model_name ??
     modelInfo?.algorithm ??
     "SVR (RBF)";
 
-  const apiOnline = health !== null;
+  const apiOnline = health?.status === "ok";
 
-  const integritySummary =
-    integrity?.status ?? integrity?.message ?? integrity?.integrity_status;
+  const mae = getMetric(modelInfo?.metrics, "MAE");
+  const rmse = getMetric(modelInfo?.metrics, "RMSE");
+  const mape = getMetric(modelInfo?.metrics, "MAPE");
+
+  const integritySummary = integrity
+    ? `${integrity.valid_observations?.toLocaleString("en-IN") ?? "—"} valid observations · ${
+        integrity.positive_prices_only
+          ? "Positive prices verified"
+          : "Price validation unavailable"
+      }`
+    : null;
 
   return (
     <div className="app-shell">
@@ -393,7 +453,7 @@ export default function App() {
               onClick={() =>
                 setToast(
                   forecastStale
-                    ? "Warning: SVR forecast data is outdated."
+                    ? `Warning: ${commodity} forecast data is outdated.`
                     : "No new notifications."
                 )
               }
@@ -410,8 +470,10 @@ export default function App() {
             <strong>About this dashboard</strong>
             <p>
               Historical prices and SVR (RBF) forecasts are loaded from the
-              FastAPI backend. Forecasts are estimates and may be outdated when
-              the underlying historical dataset has not been refreshed.
+              FastAPI backend. Select Onion, Potato, or Tomato to view its
+              individual dataset and model results. Forecasts are estimates
+              and may be outdated when the underlying historical dataset has
+              not been refreshed.
             </p>
             <button onClick={() => setShowHelp(false)}>Got it</button>
           </div>
@@ -429,16 +491,27 @@ export default function App() {
               </h1>
 
               <p className="page-subtitle">
-                Historical onion prices and SVR model forecasts for Sambhal,
-                Uttar Pradesh.
+                Historical {commodity.toLowerCase()} prices and SVR model
+                forecasts for Sambhal, Uttar Pradesh.
               </p>
             </div>
 
             <div className="welcome-actions">
               <label className="crop-select-wrap">
                 <span>Crop</span>
-                <select value="Onion" disabled aria-label="Selected crop">
-                  <option>Onion</option>
+                <select
+                  value={commodity}
+                  onChange={(event) =>
+                    setCommodity(event.target.value as Commodity)
+                  }
+                  aria-label="Select commodity"
+                  disabled={loading}
+                >
+                  {COMMODITIES.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
                 </select>
                 <ChevronDown size={15} />
               </label>
@@ -446,7 +519,7 @@ export default function App() {
               <button
                 className="primary-button"
                 onClick={exportCsv}
-                disabled={chartData.length === 0}
+                disabled={chartData.length === 0 || loading}
               >
                 <Download size={16} /> Export data
               </button>
@@ -471,8 +544,9 @@ export default function App() {
               </h2>
 
               <p>
-                Review historical mandi prices and seven-day SVR forecasts.
-                Always check the data date before relying on a prediction.
+                Review historical {commodity.toLowerCase()} mandi prices and
+                seven-day SVR forecasts. Always check the data date before
+                relying on a prediction.
               </p>
 
               <button
@@ -528,7 +602,8 @@ export default function App() {
                 <span>{error}</span>
                 <button
                   className="banner-button"
-                  onClick={() => void loadDashboard()}
+                  onClick={() => void loadDashboard(commodity)}
+                  disabled={loading}
                 >
                   Retry <ArrowRight size={14} />
                 </button>
@@ -545,7 +620,7 @@ export default function App() {
                 <strong>Forecast data is outdated</strong>
                 <span>
                   {latestHistoricalDate
-                    ? `The latest historical price date is ${dateLabel(latestHistoricalDate)}.`
+                    ? `The latest ${commodity.toLowerCase()} historical price date is ${dateLabel(latestHistoricalDate)}.`
                     : "The underlying price history is old or its date could not be confirmed."}{" "}
                   Treat the forecast as a historical model output, not today's
                   market price.
@@ -557,7 +632,10 @@ export default function App() {
           <section className="section-heading">
             <div>
               <h2>Market at a glance</h2>
-              <p>Latest available records from the backend dataset</p>
+              <p>
+                Latest available {commodity.toLowerCase()} records from the
+                backend dataset
+              </p>
             </div>
             <span className="source-tag">
               <Database size={13} /> Backend data
@@ -667,7 +745,10 @@ export default function App() {
               <div className="panel-heading">
                 <div>
                   <h3>Historical price & SVR forecast</h3>
-                  <p>Daily prices returned by the backend</p>
+                  <p>
+                    Daily {commodity.toLowerCase()} prices returned by the
+                    backend
+                  </p>
                 </div>
 
                 <label className="period-select">
@@ -858,7 +939,7 @@ export default function App() {
 
               <div className="insight-detail">
                 <span>Commodity</span>
-                <strong>Onion</strong>
+                <strong>{commodity}</strong>
               </div>
 
               <div className="insight-detail">
@@ -883,11 +964,27 @@ export default function App() {
                 </span>
               </div>
 
+              <div className="insight-detail">
+                <span>MAE</span>
+                <strong>{mae !== null ? money(mae) : "—"}</strong>
+              </div>
+
+              <div className="insight-detail">
+                <span>RMSE</span>
+                <strong>{rmse !== null ? money(rmse) : "—"}</strong>
+              </div>
+
+              <div className="insight-detail">
+                <span>MAPE</span>
+                <strong>{mape !== null ? `${mape.toFixed(2)}%` : "—"}</strong>
+              </div>
+
               <div className="insight-disclaimer">
                 <CircleHelp size={15} />
                 <span>
-                  Check the source date and local market conditions before
-                  making selling decisions.
+                  Model metrics are based on held-out test data. Check the
+                  source date and local market conditions before making
+                  selling decisions.
                 </span>
               </div>
             </article>
@@ -898,8 +995,8 @@ export default function App() {
               <div>
                 <h3>Historical price records</h3>
                 <p>
-                  Search actual observations from the connected Sambhal
-                  dataset.
+                  Search actual {commodity.toLowerCase()} observations from
+                  the connected Sambhal dataset.
                 </p>
               </div>
 
@@ -967,7 +1064,7 @@ export default function App() {
                       <td>
                         <strong>{dateLabel(point.date)}</strong>
                       </td>
-                      <td>Onion</td>
+                      <td>{commodity}</td>
                       <td>Sambhal, Uttar Pradesh</td>
                       <td>
                         <strong className="price-cell">
@@ -1014,9 +1111,8 @@ export default function App() {
               <div className="mini-panel-copy">
                 <h3>Data integrity</h3>
                 <p>
-                  {integritySummary
-                    ? String(integritySummary)
-                    : "Integrity details are supplied by the backend when available."}
+                  {integritySummary ??
+                    "Integrity details are supplied by the backend when available."}
                 </p>
                 <span className="mini-link">
                   <ShieldCheck size={14} /> API integrity endpoint
@@ -1032,8 +1128,8 @@ export default function App() {
               <div className="mini-panel-copy">
                 <h3>Data coverage</h3>
                 <p>
-                  {prices.length} historical price records loaded for Onion in
-                  Sambhal.
+                  {prices.length} historical {commodity.toLowerCase()} price
+                  records loaded for Sambhal.
                   {latestHistoricalDate
                     ? ` Latest date: ${dateLabel(latestHistoricalDate)}.`
                     : ""}
