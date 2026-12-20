@@ -1,45 +1,66 @@
 
-# Backend Experiments
+# Backend Model Artifacts
 
-This directory contains research and diagnostic scripts used to inspect datasets, evaluate data coverage, prepare research datasets, and study time-series properties.
+This directory stores forecasting model artifacts, saved configurations, forecast outputs, and experiment-specific model results.
 
-These scripts are separate from the production API application.
+## Structure
 
-## Scripts
+```text
+models/
+├── forecast_7_days.csv
+├── mandi_xgboost.json
+├── model_config.json
+│
+├── svr/
+├── svr_feature_selection/
+├── svr_kernel_comparison/
+├── svr_percentage/
+├── svr_residual/
+├── svr_target_optimization/
+├── svr_weighted/
+│
+└── updated/
+```
+
+## Important Root-Level Files
 
 | File | Purpose |
 |---|---|
-| `analyze_research_data.py` | Performs analysis of research datasets. |
-| `audit_research_dataset.py` | Audits dataset quality and structure. |
-| `diagnose_sambhal_coverage.py` | Examines Sambhal data coverage. |
-| `inspect_2026_candidates.py` | Inspects candidate records associated with 2026 data. |
-| `inspect_candidate_markets.py` | Inspects candidate markets for research. |
-| `inspect_dataset.py` | General dataset inspection. |
-| `prepare_research_datasets.py` | Prepares datasets for research workflows. |
-| `prepare_sambhal_dataset.py` | Prepares the Sambhal dataset. |
-| `stationarity_analysis.py` | Performs time-series stationarity analysis. |
+| `forecast_7_days.csv` | Saved forecast output. |
+| `mandi_xgboost.json` | XGBoost-related model artifact. |
+| `model_config.json` | Model configuration information. |
 
-## Output Directories
+## Experiment Model Directories
 
-- `inspection_results/` — outputs from inspection workflows.
-- `output/` — generated experiment outputs.
-- `research_audit/` — research dataset audit results.
+| Directory | Purpose |
+|---|---|
+| `svr/` | SVR model artifacts. |
+| `svr_feature_selection/` | Feature-selection model experiments. |
+| `svr_kernel_comparison/` | SVR kernel comparison artifacts. |
+| `svr_percentage/` | Percentage-based SVR artifacts. |
+| `svr_residual/` | Residual-model experiment artifacts. |
+| `svr_target_optimization/` | Target-optimization experiments. |
+| `svr_weighted/` | Weighted-model experiments. |
 
-## Running a Script
+These directories preserve model-development work and alternative configurations.
 
-Run scripts from the backend directory so relative paths resolve as expected.
+## Current Production Model Artifacts
 
-Example:
+The current API uses the commodity-specific directories under:
 
-```powershell
-python experiments/inspect_dataset.py
+```text
+updated/
+├── svr_percentage/
+├── svr_percentage_potato/
+└── svr_percentage_tomato/
 ```
 
-Check the script's command-line arguments and input paths before running it.
+They represent the production Onion, Potato, and Tomato forecasting artifacts respectively.
 
-## Notes
+See `updated/README.md` for more details.
 
-- These scripts are intended for research, validation, and diagnostics.
-- They do not normally participate in live API requests.
-- Keep generated results separate from the source datasets.
-- Review data coverage and quality before using research outputs for model training.
+## Important
+
+Do not assume that every model in this directory is active in the API.
+
+The active inference workflow is defined by `backend/main.py` and its configured artifact paths. Keep experimental artifacts separate from production artifacts.
