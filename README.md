@@ -1,76 +1,159 @@
-# Mandi Price Intelligence UI
 
-A responsive React + TypeScript dashboard prototype for the Mandi Price Intelligence project.
+# Mandi Price Intelligence
 
-## Important
-The prices, forecasts, data integrity percentage, market updates, and mandi records in this starter UI are illustrative demo values. They are not live market data and must not be used for selling decisions. Connect the frontend to a verified data source and validated forecasting API before deployment for real users.
+A data-driven mandi price monitoring and short-term forecasting application for **Sambhal, Uttar Pradesh**. The dashboard focuses on **Onion, Potato, and Tomato**, presenting historical daily prices and model-generated forecasts for up to seven days.
 
-## Requirements
-- Node.js 18 or later
-- npm
+## Project Overview
 
-## Run locally
-```bash
+The goal of Mandi Price Intelligence is to make historical mandi prices and short-term price trends easier to understand through a web-based dashboard.
+
+- **Market:** Sambhal, Uttar Pradesh
+- **Commodities:** Onion, Potato, Tomato
+- **Price unit:** Indian Rupees per quintal (₹/quintal)
+- **Forecast horizon:** Up to 7 days
+- **Frontend:** React 18, TypeScript, Vite, Recharts, Lucide React
+- **Backend:** Python, FastAPI, Pandas, NumPy
+- **Forecasting:** Separate percentage-change RBF Support Vector Regression (SVR) models for each commodity.
+
+## System Architecture
+
+```text
+Mandi Price Intelligence
+│
+├── UI/
+│   └── React + TypeScript dashboard
+│       └── API service communicates with backend
+│
+├── backend/
+│   ├── main.py
+│   ├── data/
+│   │   └── research/
+│   ├── models/
+│   │   └── updated/
+│   └── Training and experiment scripts
+│
+├── dataset/
+└── models/
+```
+
+The frontend communicates with the FastAPI backend. The backend reads historical CSV data and saved forecast/model artifacts and returns structured JSON responses.
+
+**Important:** The API serves saved forecasts. It does not retrain a forecasting model for every API request.
+
+## Running the Project Locally
+
+### 1. Backend Setup
+
+Open PowerShell from the repository root:
+
+```powershell
+cd backend
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+uvicorn main:app --reload
+```
+
+Backend URL:
+
+```text
+http://127.0.0.1:8000
+```
+
+Interactive API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 2. Frontend Setup
+
+Open another terminal:
+
+```powershell
+cd UI
 npm install
+```
+
+Create a `.env.local` file inside the `UI` directory:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Start the frontend:
+
+```powershell
 npm run dev
 ```
-Open the local URL printed by Vite.
 
-## Production build
-```bash
+For a production build:
+
+```powershell
 npm run build
-npm run preview
 ```
 
-## Main files
-- `src/App.tsx`: UI components, demo data, filtering, crop selection, quantity calculator, CSV export, chart.
-- `src/styles.css`: colors, spacing, layout, responsive styles, and component styling.
-- `src/main.tsx`: React entry point.
-- `package.json`: scripts and dependencies.
+## API Endpoints
 
-## Connect a real FastAPI backend
-Replace the demo arrays in `src/App.tsx` with API calls to your backend. A suggested API shape:
+| Endpoint | Description |
+|---|---|
+| `GET /` | API root information |
+| `GET /api/health` | Backend health check |
+| `GET /api/prices` | Historical commodity prices |
+| `GET /api/forecasts` | Forecast records |
+| `GET /api/svr-forecasts` | Forecast endpoint alias |
+| `GET /api/model/info` | Model information |
+| `GET /api/integrity/status` | Data integrity status |
 
-- `GET /api/markets?commodity=Onion&state=Maharashtra`
-- `GET /api/prices?commodity=Onion&market=Lasalgaon%20APMC`
-- `GET /api/forecasts?commodity=Onion&market=Lasalgaon%20APMC&horizon=7`
-- `GET /api/integrity/status`
+Example requests:
 
-Use a configurable environment variable such as `VITE_API_BASE_URL` for the backend base URL. Do not place secret API keys in frontend environment variables.
+```text
+/api/prices?commodity=Onion&market=Sambhal&limit=365
 
-## Suggested backend response fields
-Market:
-```json
-{
-  "name": "Lasalgaon APMC",
-  "district": "Nashik",
-  "modal_price": 2400,
-  "price_date": "2026-10-23",
-  "distance_km": 42,
-  "transport_cost_per_quintal": 90
-}
+/api/forecasts?commodity=Potato&market=Sambhal&horizon=7
+
+/api/model/info?commodity=Tomato
+
+/api/integrity/status?commodity=Onion
 ```
 
-Forecast:
-```json
-{
-  "commodity": "Onion",
-  "market": "Lasalgaon APMC",
-  "horizon_days": 7,
-  "predicted_price": 2520,
-  "lower_bound": 2340,
-  "upper_bound": 2700,
-  "model_version": "baseline-v1"
-}
+## Data and Forecasting
+
+The API currently reads historical daily datasets from:
+
+```text
+backend/data/research/
+├── sambhal_onion_daily.csv
+├── sambhal_potato_daily.csv
+└── sambhal_tomato_daily.csv
 ```
 
-## Features in this prototype
-- Responsive sidebar and mobile navigation
-- Crop selection
-- Historical/forecast line chart
-- Forecast horizon selector
-- Mandi search and district filter
-- Quantity-based estimated return calculation
-- Estimated net price after transport
-- CSV export
-- Demo data and integrity disclaimers
+Production forecast artifacts are stored under:
+
+```text
+backend/models/updated/
+├── svr_percentage/
+├── svr_percentage_potato/
+└── svr_percentage_tomato/
+```
+
+Research and experimental model directories are retained for comparison and are not automatically used by the production API.
+
+Forecast freshness should be checked using the metadata returned by the API. A successful API response does not necessarily mean the forecast was recently regenerated.
+
+## Repository Documentation
+
+- `UI/README.md` — Frontend setup and source structure.
+- `backend/README.md` — Backend architecture, scripts, and API details.
+- `backend/data/README.md` — Dataset directory overview.
+- `backend/data/research/README.md` — Research datasets and their usage.
+- `backend/experiments/README.md` — Research and experiment scripts.
+- `backend/models/README.md` — Model artifacts and production model locations.
+
+## Important Data Note
+
+The `sambhal_apmc_*` datasets represent an APMC-specific data scope. They should not be mixed with the broader Sambhal daily datasets without an explicit decision about the intended market coverage.
