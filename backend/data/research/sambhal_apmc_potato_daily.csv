@@ -1,0 +1,55 @@
+market,commodity,date,modal_price,min_observed_price,max_observed_price,source_rows,varieties,grades,days_since_previous_observation
+Sambhal APMC,Potato,2025-12-04,1000.0,1000.0,1000.0,1,Desi,FAQ,
+Sambhal APMC,Potato,2025-12-08,1000.0,1000.0,1000.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2025-12-12,1000.0,1000.0,1000.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2025-12-13,1000.0,1000.0,1000.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2025-12-17,1000.0,1000.0,1000.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2025-12-19,1000.0,1000.0,1000.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2025-12-26,1000.0,1000.0,1000.0,1,Desi,FAQ,7.0
+Sambhal APMC,Potato,2025-12-30,1000.0,1000.0,1000.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2026-01-03,800.0,800.0,800.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2026-01-05,800.0,800.0,800.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-01-08,800.0,800.0,800.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-01-11,800.0,800.0,800.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-01-15,800.0,800.0,800.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2026-01-16,900.0,900.0,900.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-01-17,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-01-20,800.0,800.0,800.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-01-21,1000.0,1000.0,1000.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-01-24,800.0,800.0,800.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-01-25,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-01-27,800.0,800.0,800.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-01-28,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-01-31,450.0,450.0,450.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-02-02,800.0,800.0,800.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-02-03,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-02-05,800.0,800.0,800.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-02-08,800.0,800.0,800.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-02-12,800.0,800.0,800.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2026-02-13,1000.0,1000.0,1000.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-02-24,800.0,800.0,800.0,1,Desi,FAQ,11.0
+Sambhal APMC,Potato,2026-02-26,850.0,850.0,850.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-02-27,746.73,746.73,746.73,1,Other,FAQ,1.0
+Sambhal APMC,Potato,2026-02-28,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-03-04,800.0,800.0,800.0,1,Desi,FAQ,4.0
+Sambhal APMC,Potato,2026-03-05,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-03-11,850.0,850.0,850.0,1,Desi,FAQ,6.0
+Sambhal APMC,Potato,2026-03-13,800.0,800.0,800.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-03-15,850.0,850.0,850.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-03-18,850.0,850.0,850.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-03-28,850.0,850.0,850.0,1,Desi,FAQ,10.0
+Sambhal APMC,Potato,2026-03-29,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-03-30,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-03-31,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-04-01,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-04-02,400.0,400.0,400.0,1,Other,FAQ,1.0
+Sambhal APMC,Potato,2026-04-03,400.0,400.0,400.0,1,Other,FAQ,1.0
+Sambhal APMC,Potato,2026-04-06,800.0,800.0,800.0,1,Desi,FAQ,3.0
+Sambhal APMC,Potato,2026-04-08,800.0,800.0,800.0,1,Desi,FAQ,2.0
+Sambhal APMC,Potato,2026-04-09,400.0,400.0,400.0,1,Other,FAQ,1.0
+Sambhal APMC,Potato,2026-04-10,800.0,800.0,800.0,1,Desi,FAQ,1.0
+Sambhal APMC,Potato,2026-04-12,400.0,400.0,400.0,1,Other,FAQ,2.0
+Sambhal APMC,Potato,2026-04-13,600.0,400.0,800.0,2,Desi | Other,FAQ,1.0
+Sambhal APMC,Potato,2026-04-14,600.0,400.0,800.0,2,Desi | Other,FAQ,1.0
+Sambhal APMC,Potato,2026-04-17,600.0,400.0,800.0,2,Desi | Other,FAQ,3.0
+Sambhal APMC,Potato,2026-04-20,400.0,400.0,400.0,1,Other,FAQ,3.0

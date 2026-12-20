@@ -1,0 +1,4 @@
+commodity,lower_iqr_bound,upper_iqr_bound,outlier_count,outlier_percentage
+Onion,100.0,2900.0,28,1.1503697617091209
+Potato,0.0,1600.0,168,6.859942833809718
+Tomato,-800.0,3200.0,32,1.3278008298755186

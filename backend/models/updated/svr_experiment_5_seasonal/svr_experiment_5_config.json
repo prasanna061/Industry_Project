@@ -1,0 +1,115 @@
+{
+    "experiment": 5,
+    "model_name": "Seasonal Percentage-Change RBF SVR",
+    "dataset": "C:\\Users\\mayan\\Coding\\Industry_Project_upload\\backend\\data\\research\\sambhal_onion_daily.csv",
+    "market": "Sambhal",
+    "commodity": "Onion",
+    "kernel": "rbf",
+    "target": "(current_price - previous_calendar_day_price) / previous_calendar_day_price",
+    "alignment": {
+        "usable_samples": 2379,
+        "training_rows": 1903,
+        "test_rows": 476,
+        "test_start": "2024-06-25"
+    },
+    "baseline": {
+        "features": [
+            "lag_1",
+            "lag_2",
+            "lag_3",
+            "lag_7",
+            "lag_14",
+            "mean_3",
+            "mean_7",
+            "mean_14",
+            "std_7",
+            "std_14",
+            "change_1",
+            "change_3",
+            "change_7",
+            "return_1",
+            "return_3",
+            "momentum_1",
+            "acceleration_1",
+            "direction_balance_7",
+            "trend_7",
+            "trend_14",
+            "day_of_week",
+            "month",
+            "day_of_year_sin",
+            "day_of_year_cos"
+        ],
+        "parameters": {
+            "C": 1,
+            "epsilon": 0.2,
+            "gamma": 0.005
+        },
+        "test_metrics": {
+            "MAE": 66.34783536700012,
+            "RMSE": 106.8188601034458,
+            "MAPE": 3.6839795721028383
+        }
+    },
+    "selected_experiment_5": {
+        "feature_set": "seasonal_calendar",
+        "features": [
+            "lag_1",
+            "lag_2",
+            "lag_3",
+            "lag_7",
+            "lag_14",
+            "mean_3",
+            "mean_7",
+            "mean_14",
+            "std_7",
+            "std_14",
+            "change_1",
+            "change_3",
+            "change_7",
+            "return_1",
+            "return_3",
+            "momentum_1",
+            "acceleration_1",
+            "direction_balance_7",
+            "trend_7",
+            "trend_14",
+            "day_of_week",
+            "month",
+            "day_of_year_sin",
+            "day_of_year_cos",
+            "month_sin",
+            "month_cos",
+            "quarter_sin",
+            "quarter_cos"
+        ],
+        "feature_count": 28,
+        "parameters": {
+            "C": 1,
+            "epsilon": 0.3,
+            "gamma": 0.002
+        },
+        "mean_cv_price_mae": 95.04181569396448,
+        "std_cv_price_mae": 15.789221167742237,
+        "fold_maes": [
+            93.34341796862059,
+            115.82245877105876,
+            109.05569976636951,
+            84.31234211992567,
+            72.67515984384792
+        ],
+        "test_metrics": {
+            "MAE": 67.40850855230298,
+            "RMSE": 107.52631146483346,
+            "MAPE": 3.7469270259557765
+        }
+    },
+    "persistence_metrics": {
+        "MAE": 68.38235294117646,
+        "RMSE": 119.59402615698235,
+        "MAPE": 3.8024883493070503
+    },
+    "improvement_vs_baseline_percent": -1.598655298150714,
+    "improvement_vs_persistence_percent": 1.4241165256644555,
+    "forecast_days": 7,
+    "latest_observation_date": "2025-11-05"
+}

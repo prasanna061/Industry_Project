@@ -1,0 +1,33 @@
+market,commodity,variety,source_rows,median_price,min_price,max_price
+Bhehjoi,Potato,Desi,648,650.0,345.0,2700.0
+Bhehjoi,Potato,Potato,921,775.0,350.0,2310.0
+Bhehjoi APMC,Potato,Other,6,400.0,400.0,400.0
+Bhehjoi APMC,Potato,Potato,13,505.0,405.0,805.0
+Chandausi,Onion,Local,18,1727.5,1660.0,1850.0
+Chandausi,Onion,Red,1517,1770.0,780.0,5400.0
+Chandausi,Potato,Desi,1478,970.0,460.0,4025.0
+Chandausi,Potato,Potato,513,1330.0,720.0,2360.0
+Chandausi,Tomato,Deshi,117,1685.0,975.0,4500.0
+Chandausi,Tomato,Hybrid,1009,1340.0,600.0,8000.0
+Chandausi,Tomato,Tomato,954,1800.0,600.0,5260.0
+Chandausi APMC,Onion,Other,5,1030.61,1021.95,1282.54
+Chandausi APMC,Potato,Other,10,472.35,444.3,559.32
+Chandausi APMC,Potato,Potato,12,802.5,625.0,1060.0
+Chandausi APMC,Tomato,Hybrid,15,2720.0,2500.0,2900.0
+Chandausi APMC,Tomato,Other,9,1037.16,1016.52,1106.16
+Muradabad,Onion,Nasik,817,1520.0,800.0,5940.0
+Muradabad,Onion,Red,1435,1650.0,1100.0,4300.0
+Muradabad,Potato,Desi,2283,1070.0,450.0,2880.0
+Muradabad,Tomato,Deshi,2277,1550.0,600.0,8000.0
+Muradabad APMC,Onion,Other,7,800.0,800.0,805.64
+Muradabad APMC,Potato,Other,12,400.03499999999997,400.0,700.0
+Muradabad APMC,Potato,Potato,1,1150.0,1150.0,1150.0
+Muradabad APMC,Tomato,Other,1,2000.0,2000.0,2000.0
+Sambhal,Onion,Red,2434,1450.0,340.0,3400.0
+Sambhal,Potato,Desi,2448,850.0,350.0,2500.0
+Sambhal,Potato,F.A.Q.,1,500.0,500.0,500.0
+Sambhal,Tomato,Deshi,2410,1250.0,230.0,4000.0
+Sambhal APMC,Onion,Onion,46,1400.0,1200.0,1500.0
+Sambhal APMC,Potato,Desi,48,800.0,450.0,1000.0
+Sambhal APMC,Potato,Other,9,400.0,400.0,746.73
+Sambhal APMC,Tomato,Deshi,46,2250.0,1200.0,2500.0

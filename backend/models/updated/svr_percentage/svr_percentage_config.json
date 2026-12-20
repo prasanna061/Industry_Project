@@ -1,0 +1,60 @@
+{
+    "model_name": "Percentage-Change RBF SVR",
+    "dataset": "C:\\Users\\mayan\\Coding\\Industry_Project_upload\\backend\\data\\research\\sambhal_onion_daily.csv",
+    "market": "Sambhal",
+    "commodity": "Onion",
+    "target": "(current_calendar_day_price - previous_calendar_day_price) / previous_calendar_day_price",
+    "training_rule": "Only target rows with actual observations on both the target date and previous calendar date are used. Missing dates are forward-filled for historical features only.",
+    "kernel": "rbf",
+    "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "lag_7",
+        "lag_14",
+        "mean_3",
+        "mean_7",
+        "mean_14",
+        "std_7",
+        "std_14",
+        "change_1",
+        "change_3",
+        "change_7",
+        "return_1",
+        "return_3",
+        "momentum_1",
+        "acceleration_1",
+        "direction_balance_7",
+        "trend_7",
+        "trend_14",
+        "day_of_week",
+        "month",
+        "day_of_year_sin",
+        "day_of_year_cos"
+    ],
+    "test_size": 0.2,
+    "training_rows": 1903,
+    "test_rows": 476,
+    "usable_samples": 2379,
+    "training_date_end": "2024-06-24",
+    "test_date_start": "2024-06-25",
+    "best_parameters": {
+        "regressor__svr__C": 1,
+        "regressor__svr__epsilon": 0.2,
+        "regressor__svr__gamma": 0.005
+    },
+    "training_cv_mae_percentage_units": 0.07145030328979343,
+    "test_metrics": {
+        "MAE": 66.34783536700012,
+        "RMSE": 106.8188601034458,
+        "MAPE": 3.6839795721028383
+    },
+    "persistence_metrics": {
+        "MAE": 68.38235294117646,
+        "RMSE": 119.59402615698235,
+        "MAPE": 3.8024883493070503
+    },
+    "mae_improvement_vs_persistence_percent": 2.975208495569714,
+    "forecast_days": 7,
+    "latest_observation_date": "2025-11-05"
+}

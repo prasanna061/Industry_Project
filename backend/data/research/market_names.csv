@@ -1,0 +1,9 @@
+market,source_rows,first_date,last_date,commodities
+Bhehjoi,1569,2019-01-09,2025-11-02,Potato
+Bhehjoi APMC,19,2025-12-08,2026-04-19,Potato
+Chandausi,5606,2019-01-02,2025-11-04,"Onion, Potato, Tomato"
+Chandausi APMC,51,2025-12-07,2026-04-18,"Onion, Potato, Tomato"
+Muradabad,6812,2019-01-01,2025-11-04,"Onion, Potato, Tomato"
+Muradabad APMC,21,2025-12-07,2026-04-20,"Onion, Potato, Tomato"
+Sambhal,7293,2019-01-01,2025-11-05,"Onion, Potato, Tomato"
+Sambhal APMC,149,2025-12-03,2026-04-20,"Onion, Potato, Tomato"

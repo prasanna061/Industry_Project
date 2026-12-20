@@ -1,0 +1,4 @@
+commodity,observations,mean_gap_days,median_gap_days,maximum_gap_days,gaps_over_3_days,gaps_over_7_days
+Onion,2434,1.0147965474722564,1.0,5.0,3,0
+Potato,2449,1.0212418300653594,1.0,6.0,3,0
+Tomato,2410,1.024906600249066,1.0,8.0,6,1
