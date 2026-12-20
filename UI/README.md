@@ -1,76 +1,100 @@
-# Mandi Price Intelligence UI
 
-A responsive React + TypeScript dashboard prototype for the Mandi Price Intelligence project.
+# Mandi Price Intelligence — Frontend
 
-## Important
-The prices, forecasts, data integrity percentage, market updates, and mandi records in this starter UI are illustrative demo values. They are not live market data and must not be used for selling decisions. Connect the frontend to a verified data source and validated forecasting API before deployment for real users.
+The frontend is a React 18 and TypeScript dashboard built with Vite. It communicates with the FastAPI backend to display historical mandi prices, commodity forecasts, model information, and data-integrity information.
 
-## Requirements
-- Node.js 18 or later
-- npm
+## Technology Stack
 
-## Run locally
-```bash
+- React 18
+- TypeScript
+- Vite
+- Recharts
+- Lucide React
+
+## Setup
+
+From this directory:
+
+```powershell
 npm install
+```
+
+Create a `.env.local` file:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+The environment variable should point to the running backend. For a deployed application, replace the local URL with the deployed API URL.
+
+Do not store secrets in frontend environment variables.
+
+## Running the Frontend
+
+Start the development server:
+
+```powershell
 npm run dev
 ```
-Open the local URL printed by Vite.
 
-## Production build
-```bash
+Create a production build:
+
+```powershell
 npm run build
+```
+
+Preview the production build:
+
+```powershell
 npm run preview
 ```
 
-## Main files
-- `src/App.tsx`: UI components, demo data, filtering, crop selection, quantity calculator, CSV export, chart.
-- `src/styles.css`: colors, spacing, layout, responsive styles, and component styling.
-- `src/main.tsx`: React entry point.
-- `package.json`: scripts and dependencies.
+## Source Structure
 
-## Connect a real FastAPI backend
-Replace the demo arrays in `src/App.tsx` with API calls to your backend. A suggested API shape:
-
-- `GET /api/markets?commodity=Onion&state=Maharashtra`
-- `GET /api/prices?commodity=Onion&market=Lasalgaon%20APMC`
-- `GET /api/forecasts?commodity=Onion&market=Lasalgaon%20APMC&horizon=7`
-- `GET /api/integrity/status`
-
-Use a configurable environment variable such as `VITE_API_BASE_URL` for the backend base URL. Do not place secret API keys in frontend environment variables.
-
-## Suggested backend response fields
-Market:
-```json
-{
-  "name": "Lasalgaon APMC",
-  "district": "Nashik",
-  "modal_price": 2400,
-  "price_date": "2026-10-23",
-  "distance_km": 42,
-  "transport_cost_per_quintal": 90
-}
+```text
+UI/
+├── src/
+│   ├── App.tsx
+│   ├── main.tsx
+│   ├── services/
+│   └── styles.css
+│
+└── README.md
 ```
 
-Forecast:
-```json
-{
-  "commodity": "Onion",
-  "market": "Lasalgaon APMC",
-  "horizon_days": 7,
-  "predicted_price": 2520,
-  "lower_bound": 2340,
-  "upper_bound": 2700,
-  "model_version": "baseline-v1"
-}
+### Important Files
+
+| File | Purpose |
+|---|---|
+| `src/main.tsx` | React application entry point. |
+| `src/App.tsx` | Main dashboard component and page composition. |
+| `src/services/api.ts` | Backend API URL configuration and HTTP request functions. |
+| `src/styles.css` | Global styling and dashboard layout. |
+
+## Backend Communication
+
+The API service reads:
+
+```typescript
+import.meta.env.VITE_API_BASE_URL
 ```
 
-## Features in this prototype
-- Responsive sidebar and mobile navigation
-- Crop selection
-- Historical/forecast line chart
-- Forecast horizon selector
-- Mandi search and district filter
-- Quantity-based estimated return calculation
-- Estimated net price after transport
-- CSV export
-- Demo data and integrity disclaimers
+If the environment variable is not set, it falls back to:
+
+```text
+http://127.0.0.1:8000
+```
+
+The frontend currently works with the Sambhal market and Onion, Potato, and Tomato commodity data.
+
+## Troubleshooting
+
+If the dashboard cannot retrieve data:
+
+1. Confirm the backend is running.
+2. Check `http://127.0.0.1:8000/api/health`.
+3. Verify `VITE_API_BASE_URL` in `.env.local`.
+4. Restart the Vite server after changing environment variables.
+5. Inspect browser developer tools for network or CORS errors.
+
+Forecast generation and model training are handled by the backend, not the frontend.
